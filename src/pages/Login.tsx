@@ -6,11 +6,13 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/hooks/use-toast';
 import { BookOpen, Loader2 } from 'lucide-react';
 
 export default function Login() {
   const [loading, setLoading] = useState(false);
+  const [selectedRole, setSelectedRole] = useState<'student' | 'teacher'>('student');
   const navigate = useNavigate();
   const { toast } = useToast();
 
@@ -124,7 +126,8 @@ export default function Login() {
       options: {
         data: {
           username,
-          full_name: fullName
+          full_name: fullName,
+          role: selectedRole
         }
       }
     });
@@ -138,9 +141,9 @@ export default function Login() {
     } else {
       toast({
         title: 'Success',
-        description: 'Account created successfully'
+        description: `Account created successfully as ${selectedRole}`
       });
-      navigate('/');
+      navigate('/dashboard');
     }
 
     setLoading(false);
@@ -220,6 +223,18 @@ export default function Login() {
                   />
                 </div>
                 <div className="space-y-2">
+                  <Label htmlFor="role">I am a</Label>
+                  <Select value={selectedRole} onValueChange={(value: 'student' | 'teacher') => setSelectedRole(value)} disabled={loading}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="student">Student</SelectItem>
+                      <SelectItem value="teacher">Teacher</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                <div className="space-y-2">
                   <Label htmlFor="signup-password">Password</Label>
                   <Input
                     id="signup-password"
@@ -243,7 +258,7 @@ export default function Login() {
                 </div>
                 <Button type="submit" className="w-full" disabled={loading}>
                   {loading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-                  Sign Up
+                  Sign Up as {selectedRole === 'student' ? 'Student' : 'Teacher'}
                 </Button>
               </form>
             </TabsContent>
