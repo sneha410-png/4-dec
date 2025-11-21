@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/db/supabase';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { BookOpen, FileText, Brain, Code, Bell, MessageSquare, Star } from 'lucide-react';
+import { BookOpen, FileText, Brain, Code, Bell, MessageSquare, Star, TrendingUp } from 'lucide-react';
 import { useAuth } from 'miaoda-auth-react';
 import StudyMaterialsManage from '@/components/dashboard/StudyMaterialsManage';
 import AssignmentsManage from '@/components/dashboard/AssignmentsManage';
@@ -11,6 +11,7 @@ import CodingProblemsManage from '@/components/dashboard/CodingProblemsManage';
 import AnnouncementsManage from '@/components/dashboard/AnnouncementsManage';
 import MessagesView from '@/components/dashboard/MessagesView';
 import FeedbackView from '@/components/dashboard/FeedbackView';
+import StudentPerformance from '@/components/dashboard/StudentPerformance';
 import type { Profile } from '@/types/types';
 
 export default function TeacherDashboard() {
@@ -65,7 +66,7 @@ export default function TeacherDashboard() {
 
         {/* Main Content */}
         <Tabs defaultValue="materials" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-4 xl:grid-cols-7">
+          <TabsList className="grid w-full grid-cols-4 xl:grid-cols-8">
             <TabsTrigger value="materials">
               <BookOpen className="w-4 h-4 mr-2" />
               <span className="hidden xl:inline">Materials</span>
@@ -81,6 +82,10 @@ export default function TeacherDashboard() {
             <TabsTrigger value="coding">
               <Code className="w-4 h-4 mr-2" />
               <span className="hidden xl:inline">Coding</span>
+            </TabsTrigger>
+            <TabsTrigger value="performance">
+              <TrendingUp className="w-4 h-4 mr-2" />
+              <span className="hidden xl:inline">Performance</span>
             </TabsTrigger>
             <TabsTrigger value="announcements">
               <Bell className="w-4 h-4 mr-2" />
@@ -110,6 +115,10 @@ export default function TeacherDashboard() {
 
           <TabsContent value="coding">
             <CodingProblemsManage />
+          </TabsContent>
+
+          <TabsContent value="performance">
+            <StudentPerformance />
           </TabsContent>
 
           <TabsContent value="announcements">

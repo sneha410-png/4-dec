@@ -1,0 +1,244 @@
+import { useEffect, useState } from 'react';
+import { supabase } from '@/db/supabase';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { useAuth } from 'miaoda-auth-react';
+import { Trophy, Target, BookOpen, Code, Award } from 'lucide-react';
+import type { Submission, QuizAttempt } from '@/types/types';
+
+interface PerformanceStats {
+  totalAssignments: number;
+  submittedAssignments: number;
+  averageGrade: number;
+  totalQuizzes: number;
+  attemptedQuizzes: number;
+  averageQuizScore: number;
+  totalCodingProblems: number;
+  solvedProblems: number;
+}
+
+export default function PerformanceView() {
+  const { user } = useAuth();
+  const [stats, setStats] = useState<PerformanceStats>({
+    totalAssignments: 0,
+    submittedAssignments: 0,
+    averageGrade: 0,
+    totalQuizzes: 0,
+    attemptedQuizzes: 0,
+    averageQuizScore: 0,
+    totalCodingProblems: 0,
+    solvedProblems: 0
+  });
+  const [recentSubmissions, setRecentSubmissions] = useState<any[]>([]);
+  const [recentQuizzes, setRecentQuizzes] = useState<any[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    fetchPerformanceData();
+  }, [user]);
+
+  const fetchPerformanceData = async () => {
+    if (!user) return;
+
+    const { data: assignments } = await supabase
+      .from('assignments')
+      .select('*');
+
+    const { data: submissions } = await supabase
+      .from('submissions')
+      .select('*, assignment:assignment_id(title)')
+      .eq('student_id', user.id)
+      .order('submitted_at', { ascending: false });
+
+    const { data: quizzes } = await supabase
+      .from('quizzes')
+      .select('*');
+
+    const { data: quizAttempts } = await supabase
+      .from('quiz_attempts')
+      .select('*, quiz:quiz_id(title)')
+      .eq('student_id', user.id)
+      .order('attempted_at', { ascending: false });
+
+    const { data: codingProblems } = await supabase
+      .from('coding_problems')
+      .select('*');
+
+    const { data: codingSubmissions } = await supabase
+      .from('coding_submissions')
+      .select('*')
+      .eq('student_id', user.id);
+
+    const submissionsArray = Array.isArray(submissions) ? submissions : [];
+    const quizAttemptsArray = Array.isArray(quizAttempts) ? quizAttempts : [];
+    const codingSubmissionsArray = Array.isArray(codingSubmissions) ? codingSubmissions : [];
+
+    const gradedSubmissions = submissionsArray.filter(s => s.marks !== null);
+    const avgGrade = gradedSubmissions.length > 0
+      ? gradedSubmissions.reduce((sum, s) => sum + (s.marks || 0), 0) / gradedSubmissions.length
+      : 0;
+
+    const avgQuizScore = quizAttemptsArray.length > 0
+      ? quizAttemptsArray.reduce((sum, a) => sum + ((a.score / a.total_questions) * 100), 0) / quizAttemptsArray.length
+      : 0;
+
+    setStats({
+      totalAssignments: Array.isArray(assignments) ? assignments.length : 0,
+      submittedAssignments: submissionsArray.length,
+      averageGrade: avgGrade,
+      totalQuizzes: Array.isArray(quizzes) ? quizzes.length : 0,
+      attemptedQuizzes: quizAttemptsArray.length,
+      averageQuizScore: avgQuizScore,
+      totalCodingProblems: Array.isArray(codingProblems) ? codingProblems.length : 0,
+      solvedProblems: codingSubmissionsArray.length
+    });
+
+    setRecentSubmissions(submissionsArray.slice(0, 5));
+    setRecentQuizzes(quizAttemptsArray.slice(0, 5));
+    setLoading(false);
+  };
+
+  if (loading) {
+    return <div className="text-center py-8">Loading performance data...</div>;
+  }
+
+  const completionRate = stats.totalAssignments > 0
+    ? (stats.submittedAssignments / stats.totalAssignments) * 100
+    : 0;
+
+  const quizCompletionRate = stats.totalQuizzes > 0
+    ? (stats.attemptedQuizzes / stats.totalQuizzes) * 100
+    : 0;
+
+  return (
+    <div className="space-y-6">
+      <h2 className="text-2xl font-bold">My Performance</h2>
+
+      <div className="grid xl:grid-cols-4 gap-4">
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Assignment Completion</CardTitle>
+            <BookOpen className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{completionRate.toFixed(0)}%</div>
+            <p className="text-xs text-muted-foreground">
+              {stats.submittedAssignments} of {stats.totalAssignments} submitted
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Average Grade</CardTitle>
+            <Trophy className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.averageGrade.toFixed(1)}%</div>
+            <p className="text-xs text-muted-foreground">
+              Based on {recentSubmissions.filter(s => s.marks !== null).length} graded assignments
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Quiz Performance</CardTitle>
+            <Target className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.averageQuizScore.toFixed(0)}%</div>
+            <p className="text-xs text-muted-foreground">
+              {stats.attemptedQuizzes} of {stats.totalQuizzes} attempted
+            </p>
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
+            <CardTitle className="text-sm font-medium">Coding Problems</CardTitle>
+            <Code className="h-4 w-4 text-muted-foreground" />
+          </CardHeader>
+          <CardContent>
+            <div className="text-2xl font-bold">{stats.solvedProblems}</div>
+            <p className="text-xs text-muted-foreground">
+              of {stats.totalCodingProblems} problems attempted
+            </p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <div className="grid xl:grid-cols-2 gap-6">
+        <Card>
+          <CardHeader>
+            <CardTitle>Recent Assignment Grades</CardTitle>
+            <CardDescription>Your latest assignment submissions</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {recentSubmissions.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-4">No submissions yet</p>
+            ) : (
+              <div className="space-y-3">
+                {recentSubmissions.map((submission) => (
+                  <div key={submission.id} className="flex items-center justify-between p-3 rounded-lg bg-muted">
+                    <div className="flex-1">
+                      <div className="font-medium text-sm">{submission.assignment?.title || 'Assignment'}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {new Date(submission.submitted_at).toLocaleDateString()}
+                      </div>
+                    </div>
+                    <div className="text-right">
+                      {submission.marks !== null ? (
+                        <div className="flex items-center gap-2">
+                          <Award className="w-4 h-4 text-yellow" />
+                          <span className="font-bold text-lg">
+                            {submission.marks}/{submission.max_marks}
+                          </span>
+                        </div>
+                      ) : (
+                        <span className="text-sm text-muted-foreground">Pending</span>
+                      )}
+                    </div>
+                  </div>
+                ))}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+
+        <Card>
+          <CardHeader>
+            <CardTitle>Recent Quiz Scores</CardTitle>
+            <CardDescription>Your latest quiz attempts</CardDescription>
+          </CardHeader>
+          <CardContent>
+            {recentQuizzes.length === 0 ? (
+              <p className="text-sm text-muted-foreground text-center py-4">No quiz attempts yet</p>
+            ) : (
+              <div className="space-y-3">
+                {recentQuizzes.map((attempt) => {
+                  const percentage = (attempt.score / attempt.total_questions) * 100;
+                  return (
+                    <div key={attempt.id} className="flex items-center justify-between p-3 rounded-lg bg-muted">
+                      <div className="flex-1">
+                        <div className="font-medium text-sm">{attempt.quiz?.title || 'Quiz'}</div>
+                        <div className="text-xs text-muted-foreground">
+                          {new Date(attempt.attempted_at).toLocaleDateString()}
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <div className="font-bold text-lg">{percentage.toFixed(0)}%</div>
+                        <div className="text-xs text-muted-foreground">
+                          {attempt.score}/{attempt.total_questions}
+                        </div>
+                      </div>
+                    </div>
+                  );
+                })}
+              </div>
+            )}
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}

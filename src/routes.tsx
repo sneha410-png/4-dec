@@ -1,6 +1,7 @@
 import Home from './pages/Home';
 import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
+import QuizAttempt from './pages/QuizAttempt';
 import type { ReactNode } from 'react';
 
 export interface RouteConfig {
@@ -22,6 +23,12 @@ const routes: RouteConfig[] = [
     path: '/dashboard',
     element: <Dashboard />,
     visible: true
+  },
+  {
+    name: 'Quiz Attempt',
+    path: '/quiz/:quizId',
+    element: <QuizAttempt />,
+    visible: false
   },
   {
     name: 'Login',
