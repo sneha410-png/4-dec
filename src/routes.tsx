@@ -1,7 +1,9 @@
-import SamplePage from './pages/SamplePage';
+import Home from './pages/Home';
+import Dashboard from './pages/Dashboard';
+import Login from './pages/Login';
 import type { ReactNode } from 'react';
 
-interface RouteConfig {
+export interface RouteConfig {
   name: string;
   path: string;
   element: ReactNode;
@@ -10,9 +12,22 @@ interface RouteConfig {
 
 const routes: RouteConfig[] = [
   {
-    name: 'Sample Page',
+    name: 'Home',
     path: '/',
-    element: <SamplePage />
+    element: <Home />,
+    visible: true
+  },
+  {
+    name: 'Dashboard',
+    path: '/dashboard',
+    element: <Dashboard />,
+    visible: true
+  },
+  {
+    name: 'Login',
+    path: '/login',
+    element: <Login />,
+    visible: false
   }
 ];
 

@@ -1,0 +1,209 @@
+import { useEffect, useState } from 'react';
+import { supabase } from '@/db/supabase';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Plus, Trash2, Loader2 } from 'lucide-react';
+import { useAuth } from 'miaoda-auth-react';
+import { useToast } from '@/hooks/use-toast';
+import type { CodingProblem } from '@/types/types';
+
+export default function CodingProblemsManage() {
+  const { user } = useAuth();
+  const { toast } = useToast();
+  const [problems, setProblems] = useState<CodingProblem[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [creating, setCreating] = useState(false);
+  const [dialogOpen, setDialogOpen] = useState(false);
+
+  useEffect(() => {
+    fetchProblems();
+  }, []);
+
+  const fetchProblems = async () => {
+    const { data } = await supabase
+      .from('coding_problems')
+      .select('*')
+      .order('created_at', { ascending: false });
+
+    setProblems(Array.isArray(data) ? data : []);
+    setLoading(false);
+  };
+
+  const handleCreate = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!user) return;
+
+    setCreating(true);
+    const formData = new FormData(e.currentTarget);
+    const title = formData.get('title') as string;
+    const description = formData.get('description') as string;
+    const inputFormat = formData.get('inputFormat') as string;
+    const outputFormat = formData.get('outputFormat') as string;
+    const constraints = formData.get('constraints') as string;
+    const sampleInput = formData.get('sampleInput') as string;
+    const sampleOutput = formData.get('sampleOutput') as string;
+    const difficulty = formData.get('difficulty') as string;
+
+    const { error } = await supabase.from('coding_problems').insert({
+      title,
+      description,
+      input_format: inputFormat,
+      output_format: outputFormat,
+      constraints,
+      sample_input: sampleInput,
+      sample_output: sampleOutput,
+      test_cases: [],
+      difficulty,
+      created_by: user.id
+    });
+
+    if (error) {
+      toast({
+        title: 'Error',
+        description: error.message,
+        variant: 'destructive'
+      });
+    } else {
+      toast({
+        title: 'Success',
+        description: 'Coding problem created successfully'
+      });
+      setDialogOpen(false);
+      fetchProblems();
+      (e.target as HTMLFormElement).reset();
+    }
+
+    setCreating(false);
+  };
+
+  const handleDelete = async (id: string) => {
+    const { error } = await supabase.from('coding_problems').delete().eq('id', id);
+
+    if (error) {
+      toast({
+        title: 'Error',
+        description: error.message,
+        variant: 'destructive'
+      });
+    } else {
+      toast({
+        title: 'Success',
+        description: 'Problem deleted successfully'
+      });
+      fetchProblems();
+    }
+  };
+
+  if (loading) {
+    return <div className="text-center py-8">Loading problems...</div>;
+  }
+
+  return (
+    <div className="space-y-4">
+      <div className="flex justify-between items-center">
+        <h2 className="text-2xl font-bold">Manage Coding Problems</h2>
+        <Dialog open={dialogOpen} onOpenChange={setDialogOpen}>
+          <DialogTrigger asChild>
+            <Button>
+              <Plus className="w-4 h-4 mr-2" />
+              Add Problem
+            </Button>
+          </DialogTrigger>
+          <DialogContent className="max-w-2xl max-h-[80vh] overflow-y-auto">
+            <DialogHeader>
+              <DialogTitle>Add New Coding Problem</DialogTitle>
+              <DialogDescription>Create a new coding challenge for students</DialogDescription>
+            </DialogHeader>
+            <form onSubmit={handleCreate} className="space-y-4">
+              <div className="space-y-2">
+                <Label htmlFor="title">Title</Label>
+                <Input id="title" name="title" required disabled={creating} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="description">Description</Label>
+                <Textarea id="description" name="description" rows={4} required disabled={creating} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="inputFormat">Input Format</Label>
+                <Textarea id="inputFormat" name="inputFormat" rows={2} required disabled={creating} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="outputFormat">Output Format</Label>
+                <Textarea id="outputFormat" name="outputFormat" rows={2} required disabled={creating} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="constraints">Constraints</Label>
+                <Textarea id="constraints" name="constraints" rows={2} disabled={creating} />
+              </div>
+              <div className="grid grid-cols-2 gap-4">
+                <div className="space-y-2">
+                  <Label htmlFor="sampleInput">Sample Input</Label>
+                  <Textarea id="sampleInput" name="sampleInput" rows={3} required disabled={creating} />
+                </div>
+                <div className="space-y-2">
+                  <Label htmlFor="sampleOutput">Sample Output</Label>
+                  <Textarea id="sampleOutput" name="sampleOutput" rows={3} required disabled={creating} />
+                </div>
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="difficulty">Difficulty</Label>
+                <Select name="difficulty" required disabled={creating}>
+                  <SelectTrigger>
+                    <SelectValue placeholder="Select difficulty" />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="easy">Easy</SelectItem>
+                    <SelectItem value="medium">Medium</SelectItem>
+                    <SelectItem value="hard">Hard</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <Button type="submit" className="w-full" disabled={creating}>
+                {creating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
+                Create Problem
+              </Button>
+            </form>
+          </DialogContent>
+        </Dialog>
+      </div>
+
+      {problems.length === 0 ? (
+        <Card>
+          <CardContent className="py-8 text-center text-muted-foreground">
+            No problems created yet
+          </CardContent>
+        </Card>
+      ) : (
+        <div className="grid xl:grid-cols-2 gap-4">
+          {problems.map((problem) => (
+            <Card key={problem.id}>
+              <CardHeader>
+                <CardTitle>{problem.title}</CardTitle>
+                <CardDescription className="line-clamp-2">{problem.description}</CardDescription>
+              </CardHeader>
+              <CardContent className="space-y-3">
+                <div className="text-sm">
+                  <span className="font-semibold">Difficulty:</span> {problem.difficulty}
+                </div>
+                <Button
+                  size="sm"
+                  variant="destructive"
+                  onClick={() => handleDelete(problem.id)}
+                  className="w-full"
+                >
+                  <Trash2 className="w-4 h-4 mr-2" />
+                  Delete
+                </Button>
+              </CardContent>
+            </Card>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}

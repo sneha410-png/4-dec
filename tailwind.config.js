@@ -33,11 +33,20 @@ export default {
                 foreground: 'hsl(var(--foreground))',
                 primary: {
                     DEFAULT: 'hsl(var(--primary))',
-                    foreground: 'hsl(var(--primary-foreground))'
+                    foreground: 'hsl(var(--primary-foreground))',
+                    glow: 'hsl(var(--primary-glow))'
                 },
                 secondary: {
                     DEFAULT: 'hsl(var(--secondary))',
                     foreground: 'hsl(var(--secondary-foreground))'
+                },
+                teal: {
+                    DEFAULT: 'hsl(var(--teal))',
+                    foreground: 'hsl(var(--teal-foreground))'
+                },
+                yellow: {
+                    DEFAULT: 'hsl(var(--yellow))',
+                    foreground: 'hsl(var(--yellow-foreground))'
                 },
                 destructive: {
                     DEFAULT: 'hsl(var(--destructive))',
