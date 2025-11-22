@@ -50,6 +50,24 @@ export default function StudyMaterialsView() {
     return <FileText className="w-6 h-6 text-muted-foreground" />;
   };
 
+  const handleDownload = async (material: StudyMaterial) => {
+    try {
+      const response = await fetch(material.file_url);
+      const blob = await response.blob();
+      const url = window.URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = material.title || 'download';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      window.URL.revokeObjectURL(url);
+    } catch (error) {
+      console.error('Download error:', error);
+      window.open(material.file_url, '_blank');
+    }
+  };
+
   if (loading) {
     return <div className="text-center py-8">Loading materials...</div>;
   }
@@ -96,12 +114,17 @@ export default function StudyMaterialsView() {
                   <span className="text-sm text-muted-foreground">
                     {new Date(material.created_at).toLocaleDateString()}
                   </span>
-                  <Button size="sm" asChild>
-                    <a href={material.file_url} target="_blank" rel="noopener noreferrer">
+                  <div className="flex gap-2">
+                    <Button size="sm" variant="outline" asChild>
+                      <a href={material.file_url} target="_blank" rel="noopener noreferrer">
+                        View
+                      </a>
+                    </Button>
+                    <Button size="sm" onClick={() => handleDownload(material)}>
                       <Download className="w-4 h-4 mr-2" />
                       Download
-                    </a>
-                  </Button>
+                    </Button>
+                  </div>
                 </div>
               </CardContent>
             </Card>

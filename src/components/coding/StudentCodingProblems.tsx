@@ -5,8 +5,10 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Label } from '@/components/ui/label';
 import { useAuth } from 'miaoda-auth-react';
-import { Code, Trophy, CheckCircle2, Clock } from 'lucide-react';
+import { Code, Trophy, CheckCircle2, Clock, ArrowUpDown } from 'lucide-react';
 import CodeEditor from './CodeEditor';
 import type { CodingProblem, CodingSubmission } from '@/types/types';
 
@@ -14,17 +16,25 @@ interface ProblemWithSubmission extends CodingProblem {
   submission?: CodingSubmission;
 }
 
+type SortOption = 'newest' | 'oldest' | 'title' | 'difficulty';
+
 export default function StudentCodingProblems() {
   const { user } = useAuth();
   const { language, unit } = useUnit();
   const [problems, setProblems] = useState<ProblemWithSubmission[]>([]);
+  const [sortedProblems, setSortedProblems] = useState<ProblemWithSubmission[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedProblem, setSelectedProblem] = useState<CodingProblem | null>(null);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [sortBy, setSortBy] = useState<SortOption>('newest');
 
   useEffect(() => {
     fetchProblems();
   }, [user, language, unit]);
+
+  useEffect(() => {
+    sortProblems();
+  }, [problems, sortBy]);
 
   const fetchProblems = async () => {
     if (!user) return;
@@ -58,6 +68,28 @@ export default function StudentCodingProblems() {
     setLoading(false);
   };
 
+  const sortProblems = () => {
+    const sorted = [...problems];
+    
+    switch (sortBy) {
+      case 'newest':
+        sorted.sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+        break;
+      case 'oldest':
+        sorted.sort((a, b) => new Date(a.created_at).getTime() - new Date(b.created_at).getTime());
+        break;
+      case 'title':
+        sorted.sort((a, b) => a.title.localeCompare(b.title));
+        break;
+      case 'difficulty':
+        const difficultyOrder = { easy: 1, medium: 2, hard: 3 };
+        sorted.sort((a, b) => difficultyOrder[a.difficulty] - difficultyOrder[b.difficulty]);
+        break;
+    }
+    
+    setSortedProblems(sorted);
+  };
+
   const handleSolve = (problem: CodingProblem) => {
     setSelectedProblem(problem);
     setDialogOpen(true);
@@ -73,7 +105,29 @@ export default function StudentCodingProblems() {
 
   return (
     <div className="space-y-4">
-      <h2 className="text-2xl font-bold">Coding Practice</h2>
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-bold">Coding Practice</h2>
+        
+        {problems.length > 0 && (
+          <div className="flex items-center gap-2">
+            <Label htmlFor="sort" className="text-sm">
+              <ArrowUpDown className="w-4 h-4 inline mr-1" />
+              Sort by:
+            </Label>
+            <Select value={sortBy} onValueChange={(val) => setSortBy(val as SortOption)}>
+              <SelectTrigger id="sort" className="w-[150px]">
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="newest">Newest First</SelectItem>
+                <SelectItem value="oldest">Oldest First</SelectItem>
+                <SelectItem value="title">Title (A-Z)</SelectItem>
+                <SelectItem value="difficulty">Difficulty</SelectItem>
+              </SelectContent>
+            </Select>
+          </div>
+        )}
+      </div>
 
       {problems.length === 0 ? (
         <Card>
@@ -84,7 +138,7 @@ export default function StudentCodingProblems() {
         </Card>
       ) : (
         <div className="grid xl:grid-cols-2 gap-4">
-          {problems.map((problem) => (
+          {sortedProblems.map((problem) => (
             <Card key={problem.id}>
               <CardHeader>
                 <div className="flex items-start justify-between">
