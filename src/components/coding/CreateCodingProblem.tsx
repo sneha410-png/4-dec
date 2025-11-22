@@ -24,6 +24,8 @@ export default function CreateCodingProblem() {
   const [testCases, setTestCases] = useState<TestCase[]>([
     { input: '', output: '' }
   ]);
+  const [solutionLanguage, setSolutionLanguage] = useState<'javascript' | 'python' | 'cpp' | 'java' | 'kotlin' | 'csharp'>('javascript');
+  const [solution, setSolution] = useState('');
 
   useEffect(() => {
     fetchUnits();
@@ -98,7 +100,9 @@ export default function CreateCodingProblem() {
       constraints: '',
       sample_input: validTestCases[0].input,
       sample_output: validTestCases[0].output,
-      test_cases: validTestCases
+      test_cases: validTestCases,
+      solution: solution.trim() || null,
+      solution_language: solution.trim() ? solutionLanguage : null
     };
 
     const { error } = await supabase
@@ -118,6 +122,7 @@ export default function CreateCodingProblem() {
       });
       (e.target as HTMLFormElement).reset();
       setTestCases([{ input: '', output: '' }]);
+      setSolution('');
     }
 
     setSubmitting(false);
@@ -176,24 +181,60 @@ export default function CreateCodingProblem() {
 
           <div className="grid xl:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="input">Input Description *</Label>
+              <Label htmlFor="input">Input Format</Label>
               <Textarea
                 id="input"
                 name="input"
-                placeholder="Describe what input the solution receives..."
+                placeholder="Describe the input format..."
                 rows={3}
-                required
               />
             </div>
 
             <div>
-              <Label htmlFor="output">Output Description *</Label>
+              <Label htmlFor="output">Output Format</Label>
               <Textarea
                 id="output"
                 name="output"
-                placeholder="Describe what output the solution should return..."
+                placeholder="Describe the output format..."
                 rows={3}
-                required
+              />
+            </div>
+          </div>
+
+          <div className="space-y-4 border-t pt-4">
+            <div>
+              <Label className="text-base font-semibold">Reference Solution (Optional)</Label>
+              <p className="text-sm text-muted-foreground mb-3">
+                Provide a reference solution to help with automated grading and feedback
+              </p>
+            </div>
+
+            <div>
+              <Label htmlFor="solution_language">Solution Language</Label>
+              <Select value={solutionLanguage} onValueChange={(val) => setSolutionLanguage(val as any)}>
+                <SelectTrigger>
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="javascript">JavaScript</SelectItem>
+                  <SelectItem value="python">Python</SelectItem>
+                  <SelectItem value="cpp">C++</SelectItem>
+                  <SelectItem value="java">Java</SelectItem>
+                  <SelectItem value="kotlin">Kotlin</SelectItem>
+                  <SelectItem value="csharp">C#</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+
+            <div>
+              <Label htmlFor="solution">Solution Code</Label>
+              <Textarea
+                id="solution"
+                value={solution}
+                onChange={(e) => setSolution(e.target.value)}
+                placeholder="Write your reference solution here..."
+                className="font-mono text-sm"
+                rows={10}
               />
             </div>
           </div>

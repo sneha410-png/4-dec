@@ -104,6 +104,8 @@ export interface CodingProblem {
   difficulty: 'easy' | 'medium' | 'hard';
   created_by: string;
   unit_id: string | null;
+  solution: string | null;
+  solution_language: 'javascript' | 'python' | 'cpp' | 'java' | 'kotlin' | 'csharp' | null;
   created_at: string;
 }
 

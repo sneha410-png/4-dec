@@ -36,7 +36,7 @@ export default function GradeSubmissions() {
       .from('coding_submissions')
       .select(`
         *,
-        problem:problem_id(id, title, difficulty, created_by),
+        problem:problem_id(id, title, difficulty, created_by, solution, solution_language, test_cases),
         student:student_id(id, username, full_name)
       `)
       .order('submitted_at', { ascending: false });
@@ -130,8 +130,23 @@ export default function GradeSubmissions() {
                 </div>
               </CardHeader>
               <CardContent className="space-y-4">
+                {submission.problem?.solution && (
+                  <div className="border-b pb-4">
+                    <h4 className="font-semibold mb-2 flex items-center gap-2">
+                      <Code className="w-4 h-4" />
+                      Reference Solution ({submission.problem.solution_language?.toUpperCase()}):
+                    </h4>
+                    <pre className="bg-primary/5 border border-primary/20 p-4 rounded text-sm overflow-x-auto">
+                      <code>{submission.problem.solution}</code>
+                    </pre>
+                    <p className="text-xs text-muted-foreground mt-2">
+                      💡 Use this reference solution to compare with student submissions and provide accurate feedback
+                    </p>
+                  </div>
+                )}
+
                 <div>
-                  <h4 className="font-semibold mb-2">Submitted Code:</h4>
+                  <h4 className="font-semibold mb-2">Student's Submitted Code ({submission.language.toUpperCase()}):</h4>
                   <pre className="bg-muted p-4 rounded text-sm overflow-x-auto">
                     <code>{submission.code}</code>
                   </pre>
@@ -139,7 +154,7 @@ export default function GradeSubmissions() {
 
                 {submission.test_results && submission.test_results.length > 0 && (
                   <div>
-                    <h4 className="font-semibold mb-2">Test Results:</h4>
+                    <h4 className="font-semibold mb-2">Step-by-Step Test Results:</h4>
                     <div className="space-y-2">
                       {submission.test_results.map((result: any, index: number) => (
                         <div
@@ -150,20 +165,40 @@ export default function GradeSubmissions() {
                               : 'border-destructive bg-red-50 dark:bg-red-950'
                           }`}
                         >
-                          <div className="flex items-center gap-2 mb-1">
-                            {result.passed ? (
-                              <CheckCircle2 className="w-4 h-4 text-green-500" />
-                            ) : (
-                              <XCircle className="w-4 h-4 text-destructive" />
+                          <div className="flex items-center justify-between mb-2">
+                            <div className="flex items-center gap-2">
+                              {result.passed ? (
+                                <CheckCircle2 className="w-4 h-4 text-green-500" />
+                              ) : (
+                                <XCircle className="w-4 h-4 text-destructive" />
+                              )}
+                              <span className="font-medium">
+                                Test Case {index + 1}: {result.passed ? 'Passed ✓' : 'Failed ✗'}
+                              </span>
+                            </div>
+                            {result.marks !== undefined && (
+                              <Badge variant={result.passed ? 'default' : 'destructive'} className="text-xs">
+                                {result.marks}/{result.maxMarks} marks
+                              </Badge>
                             )}
-                            <span className="font-medium">
-                              Test {index + 1}: {result.passed ? 'Passed' : 'Failed'}
-                            </span>
                           </div>
                           <div className="ml-6 space-y-1 text-xs">
-                            <div>Input: <code className="bg-muted px-1 py-0.5 rounded">{result.input}</code></div>
-                            <div>Expected: <code className="bg-muted px-1 py-0.5 rounded">{result.expected}</code></div>
-                            <div>Got: <code className="bg-muted px-1 py-0.5 rounded">{result.actual || result.error}</code></div>
+                            <div>
+                              <span className="text-muted-foreground">Input:</span>{' '}
+                              <code className="bg-muted px-1 py-0.5 rounded">{result.input}</code>
+                            </div>
+                            <div>
+                              <span className="text-muted-foreground">Expected:</span>{' '}
+                              <code className="bg-muted px-1 py-0.5 rounded">{result.expected}</code>
+                            </div>
+                            <div>
+                              <span className="text-muted-foreground">Got:</span>{' '}
+                              <code className={`px-1 py-0.5 rounded ${
+                                result.passed ? 'bg-green-100 dark:bg-green-900' : 'bg-red-100 dark:bg-red-900'
+                              }`}>
+                                {result.actual || result.error}
+                              </code>
+                            </div>
                           </div>
                         </div>
                       ))}

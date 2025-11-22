@@ -22,6 +22,8 @@ interface TestResult {
   expected: string;
   actual: string;
   error?: string;
+  marks: number;
+  maxMarks: number;
 }
 
 export default function CodeEditor({ problem, onSubmitSuccess }: CodeEditorProps) {
@@ -89,16 +91,20 @@ export default function CodeEditor({ problem, onSubmitSuccess }: CodeEditorProps
     setRunning(true);
     setShowResults(true);
     const results: TestResult[] = [];
+    const marksPerTest = Math.floor(100 / problem.test_cases.length);
 
     try {
       problem.test_cases.forEach((testCase) => {
         try {
           const output = executeCode(code, testCase.input);
+          const passed = output.trim() === testCase.output.trim();
           results.push({
-            passed: output.trim() === testCase.output.trim(),
+            passed,
             input: testCase.input,
             expected: testCase.output,
-            actual: output
+            actual: output,
+            marks: passed ? marksPerTest : 0,
+            maxMarks: marksPerTest
           });
         } catch (error) {
           results.push({
@@ -106,7 +112,9 @@ export default function CodeEditor({ problem, onSubmitSuccess }: CodeEditorProps
             input: testCase.input,
             expected: testCase.output,
             actual: '',
-            error: error instanceof Error ? error.message : 'Runtime error'
+            error: error instanceof Error ? error.message : 'Runtime error',
+            marks: 0,
+            maxMarks: marksPerTest
           });
         }
       });
@@ -145,14 +153,19 @@ export default function CodeEditor({ problem, onSubmitSuccess }: CodeEditorProps
 
     try {
       const results: TestResult[] = [];
+      const marksPerTest = Math.floor(100 / problem.test_cases.length);
+
       problem.test_cases.forEach((testCase) => {
         try {
           const output = executeCode(code, testCase.input);
+          const passed = output.trim() === testCase.output.trim();
           results.push({
-            passed: output.trim() === testCase.output.trim(),
+            passed,
             input: testCase.input,
             expected: testCase.output,
-            actual: output
+            actual: output,
+            marks: passed ? marksPerTest : 0,
+            maxMarks: marksPerTest
           });
         } catch (error) {
           results.push({
@@ -160,7 +173,9 @@ export default function CodeEditor({ problem, onSubmitSuccess }: CodeEditorProps
             input: testCase.input,
             expected: testCase.output,
             actual: '',
-            error: error instanceof Error ? error.message : 'Runtime error'
+            error: error instanceof Error ? error.message : 'Runtime error',
+            marks: 0,
+            maxMarks: marksPerTest
           });
         }
       });
@@ -378,7 +393,16 @@ export default function CodeEditor({ problem, onSubmitSuccess }: CodeEditorProps
       {showResults && testResults.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle>Test Results</CardTitle>
+            <CardTitle className="flex items-center justify-between">
+              <span>Step-by-Step Test Results</span>
+              <Badge variant="outline" className="text-base">
+                Total: {testResults.reduce((sum, r) => sum + r.marks, 0)}/
+                {testResults.reduce((sum, r) => sum + r.maxMarks, 0)} marks
+              </Badge>
+            </CardTitle>
+            <CardDescription>
+              Detailed breakdown of each test case execution
+            </CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
             {testResults.map((result, index) => (
@@ -388,31 +412,50 @@ export default function CodeEditor({ problem, onSubmitSuccess }: CodeEditorProps
                   result.passed ? 'border-green-500 bg-green-50 dark:bg-green-950' : 'border-destructive bg-red-50 dark:bg-red-950'
                 }`}
               >
-                <div className="flex items-center gap-2 mb-2">
-                  {result.passed ? (
-                    <CheckCircle2 className="w-5 h-5 text-green-500" />
-                  ) : (
-                    <XCircle className="w-5 h-5 text-destructive" />
-                  )}
-                  <span className="font-semibold">
-                    Test Case {index + 1}: {result.passed ? 'Passed' : 'Failed'}
-                  </span>
+                <div className="flex items-center justify-between mb-3">
+                  <div className="flex items-center gap-2">
+                    {result.passed ? (
+                      <CheckCircle2 className="w-5 h-5 text-green-500" />
+                    ) : (
+                      <XCircle className="w-5 h-5 text-destructive" />
+                    )}
+                    <span className="font-semibold">
+                      Test Case {index + 1}: {result.passed ? 'Passed ✓' : 'Failed ✗'}
+                    </span>
+                  </div>
+                  <Badge variant={result.passed ? 'default' : 'destructive'} className="font-semibold">
+                    {result.marks}/{result.maxMarks} marks
+                  </Badge>
                 </div>
                 <div className="space-y-2 text-sm">
                   <div>
-                    <span className="font-medium">Input: </span>
-                    <code className="bg-muted px-2 py-1 rounded">{result.input}</code>
+                    <span className="font-medium text-muted-foreground">Input: </span>
+                    <code className="bg-muted px-2 py-1 rounded ml-2">{result.input}</code>
                   </div>
                   <div>
-                    <span className="font-medium">Expected: </span>
-                    <code className="bg-muted px-2 py-1 rounded">{result.expected}</code>
+                    <span className="font-medium text-muted-foreground">Expected Output: </span>
+                    <code className="bg-muted px-2 py-1 rounded ml-2">{result.expected}</code>
                   </div>
                   <div>
-                    <span className="font-medium">Your Output: </span>
-                    <code className="bg-muted px-2 py-1 rounded">
+                    <span className="font-medium text-muted-foreground">Your Output: </span>
+                    <code className={`px-2 py-1 rounded ml-2 ${
+                      result.passed ? 'bg-green-100 dark:bg-green-900' : 'bg-red-100 dark:bg-red-900'
+                    }`}>
                       {result.error || result.actual}
                     </code>
                   </div>
+                  {!result.passed && !result.error && (
+                    <div className="mt-2 p-2 bg-muted rounded text-xs">
+                      <span className="font-medium">💡 Hint: </span>
+                      Your output doesn't match the expected output. Check your logic and try again.
+                    </div>
+                  )}
+                  {result.error && (
+                    <div className="mt-2 p-2 bg-destructive/10 rounded text-xs text-destructive">
+                      <span className="font-medium">⚠️ Error: </span>
+                      {result.error}
+                    </div>
+                  )}
                 </div>
               </div>
             ))}
