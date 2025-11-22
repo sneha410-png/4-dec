@@ -16,6 +16,27 @@ export default function StudyMaterialsView() {
 
   useEffect(() => {
     fetchMaterials();
+
+    // Subscribe to real-time changes
+    const channel = supabase
+      .channel('study_materials_changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'study_materials',
+          filter: `language=eq.${language},unit=eq.${unit}`
+        },
+        () => {
+          fetchMaterials();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, [language, unit]);
 
   useEffect(() => {

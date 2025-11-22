@@ -26,6 +26,44 @@ export default function AssignmentsView() {
 
   useEffect(() => {
     fetchAssignments();
+
+    // Subscribe to real-time changes for assignments
+    const assignmentsChannel = supabase
+      .channel('assignments_changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'assignments'
+        },
+        () => {
+          fetchAssignments();
+        }
+      )
+      .subscribe();
+
+    // Subscribe to real-time changes for submissions
+    const submissionsChannel = supabase
+      .channel('submissions_changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'submissions',
+          filter: `student_id=eq.${user?.id}`
+        },
+        () => {
+          fetchAssignments();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(assignmentsChannel);
+      supabase.removeChannel(submissionsChannel);
+    };
   }, [user]);
 
   const fetchAssignments = async () => {

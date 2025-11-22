@@ -20,6 +20,44 @@ export default function QuizzesView() {
 
   useEffect(() => {
     fetchQuizzes();
+
+    // Subscribe to real-time changes for quizzes
+    const quizzesChannel = supabase
+      .channel('quizzes_changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'quizzes'
+        },
+        () => {
+          fetchQuizzes();
+        }
+      )
+      .subscribe();
+
+    // Subscribe to real-time changes for quiz attempts
+    const attemptsChannel = supabase
+      .channel('quiz_attempts_changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'quiz_attempts',
+          filter: `student_id=eq.${user?.id}`
+        },
+        () => {
+          fetchQuizzes();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(quizzesChannel);
+      supabase.removeChannel(attemptsChannel);
+    };
   }, [user]);
 
   const fetchQuizzes = async () => {

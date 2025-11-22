@@ -24,6 +24,26 @@ export default function AnnouncementsView() {
   useEffect(() => {
     if (userProfile) {
       fetchAnnouncements();
+
+      // Subscribe to real-time changes for announcements
+      const channel = supabase
+        .channel('announcements_changes')
+        .on(
+          'postgres_changes',
+          {
+            event: '*',
+            schema: 'public',
+            table: 'announcements'
+          },
+          () => {
+            fetchAnnouncements();
+          }
+        )
+        .subscribe();
+
+      return () => {
+        supabase.removeChannel(channel);
+      };
     }
   }, [userProfile]);
 

@@ -30,6 +30,45 @@ export default function StudentCodingProblems() {
 
   useEffect(() => {
     fetchProblems();
+
+    // Subscribe to real-time changes for coding problems
+    const problemsChannel = supabase
+      .channel('coding_problems_changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'coding_problems',
+          filter: `language=eq.${language},unit=eq.${unit}`
+        },
+        () => {
+          fetchProblems();
+        }
+      )
+      .subscribe();
+
+    // Subscribe to real-time changes for coding submissions
+    const submissionsChannel = supabase
+      .channel('coding_submissions_changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'coding_submissions',
+          filter: `student_id=eq.${user?.id}`
+        },
+        () => {
+          fetchProblems();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(problemsChannel);
+      supabase.removeChannel(submissionsChannel);
+    };
   }, [user, language, unit]);
 
   useEffect(() => {
