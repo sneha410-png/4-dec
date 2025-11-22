@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/db/supabase';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Button } from '@/components/ui/button';
 import { useAuth } from 'miaoda-auth-react';
-import { Trophy, Target, BookOpen, Code, Award } from 'lucide-react';
+import { Trophy, Target, BookOpen, Code, Award, Download, FileSpreadsheet, FileText } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { exportToExcel, generatePerformancePDFContent } from '@/lib/exportUtils';
 import type { Submission, QuizAttempt } from '@/types/types';
 
 interface PerformanceStats {
@@ -18,6 +21,7 @@ interface PerformanceStats {
 
 export default function PerformanceView() {
   const { user } = useAuth();
+  const { toast } = useToast();
   const [stats, setStats] = useState<PerformanceStats>({
     totalAssignments: 0,
     submittedAssignments: 0,
@@ -30,6 +34,7 @@ export default function PerformanceView() {
   });
   const [recentSubmissions, setRecentSubmissions] = useState<any[]>([]);
   const [recentQuizzes, setRecentQuizzes] = useState<any[]>([]);
+  const [codingSubmissions, setCodingSubmissions] = useState<any[]>([]);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -94,7 +99,109 @@ export default function PerformanceView() {
 
     setRecentSubmissions(submissionsArray.slice(0, 5));
     setRecentQuizzes(quizAttemptsArray.slice(0, 5));
+    setCodingSubmissions(codingSubmissionsArray);
     setLoading(false);
+  };
+
+  const handleExportExcel = () => {
+    try {
+      const exportData = [
+        {
+          Category: 'Assignments',
+          Completed: stats.submittedAssignments,
+          Total: stats.totalAssignments,
+          Average: `${stats.averageGrade.toFixed(2)}%`
+        },
+        {
+          Category: 'Quizzes',
+          Completed: stats.attemptedQuizzes,
+          Total: stats.totalQuizzes,
+          Average: `${stats.averageQuizScore.toFixed(2)}%`
+        },
+        {
+          Category: 'Coding Problems',
+          Completed: stats.solvedProblems,
+          Total: stats.totalCodingProblems,
+          Average: 'N/A'
+        }
+      ];
+
+      exportToExcel(
+        exportData,
+        `performance_report_${new Date().toISOString().split('T')[0]}`,
+        ['Category', 'Completed', 'Total', 'Average']
+      );
+
+      toast({
+        title: 'Success',
+        description: 'Performance data exported to Excel successfully'
+      });
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to export data',
+        variant: 'destructive'
+      });
+    }
+  };
+
+  const handleExportPDF = () => {
+    try {
+      const pdfContent = generatePerformancePDFContent({
+        studentName: user?.email || 'Student',
+        stats,
+        submissions: recentSubmissions,
+        quizzes: recentQuizzes,
+        codingSubmissions
+      });
+
+      // Create a temporary div for PDF content
+      const tempDiv = document.createElement('div');
+      tempDiv.id = 'pdf-content';
+      tempDiv.innerHTML = pdfContent;
+      tempDiv.style.position = 'absolute';
+      tempDiv.style.left = '-9999px';
+      document.body.appendChild(tempDiv);
+
+      // Open print dialog
+      const printWindow = window.open('', '', 'height=600,width=800');
+      if (printWindow) {
+        printWindow.document.write(`
+          <!DOCTYPE html>
+          <html>
+            <head>
+              <title>Performance Report</title>
+              <style>
+                @media print {
+                  body { margin: 0; padding: 20px; }
+                }
+              </style>
+            </head>
+            <body>
+              ${pdfContent}
+            </body>
+          </html>
+        `);
+        printWindow.document.close();
+        setTimeout(() => {
+          printWindow.focus();
+          printWindow.print();
+          printWindow.close();
+          document.body.removeChild(tempDiv);
+        }, 250);
+
+        toast({
+          title: 'Success',
+          description: 'Opening print dialog for PDF export'
+        });
+      }
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to generate PDF',
+        variant: 'destructive'
+      });
+    }
   };
 
   if (loading) {
@@ -111,7 +218,19 @@ export default function PerformanceView() {
 
   return (
     <div className="space-y-6">
-      <h2 className="text-2xl font-bold">My Performance</h2>
+      <div className="flex items-center justify-between">
+        <h2 className="text-2xl font-bold">My Performance</h2>
+        <div className="flex gap-2">
+          <Button onClick={handleExportExcel} variant="outline" size="sm">
+            <FileSpreadsheet className="w-4 h-4 mr-2" />
+            Export Excel
+          </Button>
+          <Button onClick={handleExportPDF} variant="outline" size="sm">
+            <FileText className="w-4 h-4 mr-2" />
+            Export PDF
+          </Button>
+        </div>
+      </div>
 
       <div className="grid xl:grid-cols-4 gap-4">
         <Card>

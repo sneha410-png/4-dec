@@ -3,9 +3,9 @@ import { supabase } from '@/db/supabase';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Trophy, Target, BookOpen, Code, TrendingUp, Download } from 'lucide-react';
+import { Trophy, Target, BookOpen, Code, TrendingUp, FileSpreadsheet, FileText } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
+import { exportToExcel } from '@/lib/exportUtils';
 import type { Profile } from '@/types/types';
 
 interface StudentStats {
@@ -101,52 +101,112 @@ export default function StudentPerformance() {
     setLoading(false);
   };
 
-  const downloadCSV = () => {
-    const headers = ['Student Name', 'Total Submissions', 'Graded Submissions', 'Average Grade (%)', 'Quiz Attempts', 'Average Quiz Score (%)', 'Coding Submissions', 'Overall Performance (%)'];
-    const rows = stats.map(s => [
-      s.studentName,
-      s.totalSubmissions,
-      s.gradedSubmissions,
-      s.averageGrade.toFixed(1),
-      s.quizAttempts,
-      s.averageQuizScore.toFixed(1),
-      s.codingSubmissions,
-      s.overallPerformance.toFixed(1)
-    ]);
+  const handleExportExcel = () => {
+    try {
+      const exportData = stats.map(s => ({
+        'Student Name': s.studentName,
+        'Total Submissions': s.totalSubmissions,
+        'Graded Submissions': s.gradedSubmissions,
+        'Average Grade (%)': s.averageGrade.toFixed(1),
+        'Quiz Attempts': s.quizAttempts,
+        'Average Quiz Score (%)': s.averageQuizScore.toFixed(1),
+        'Coding Submissions': s.codingSubmissions,
+        'Overall Performance (%)': s.overallPerformance.toFixed(1)
+      }));
 
-    const csvContent = [
-      headers.join(','),
-      ...rows.map(row => row.join(','))
-    ].join('\n');
+      exportToExcel(
+        exportData,
+        `student_performance_${new Date().toISOString().split('T')[0]}`
+      );
 
-    const blob = new Blob([csvContent], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = `student-performance-${new Date().toISOString().split('T')[0]}.csv`;
-    a.click();
-    URL.revokeObjectURL(url);
-
-    toast({
-      title: 'Success',
-      description: 'Performance data downloaded as CSV'
-    });
+      toast({
+        title: 'Success',
+        description: 'Student performance data exported to Excel successfully'
+      });
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to export data',
+        variant: 'destructive'
+      });
+    }
   };
 
-  const downloadPDF = () => {
-    toast({
-      title: 'Info',
-      description: 'PDF download requires a PDF library. Use CSV or Excel for now.',
-      variant: 'default'
-    });
-  };
+  const handleExportPDF = () => {
+    try {
+      const pdfContent = `
+        <div style="font-family: Arial, sans-serif; padding: 20px; max-width: 1000px; margin: 0 auto;">
+          <h1 style="text-align: center; color: #333; border-bottom: 2px solid #6366f1; padding-bottom: 10px;">
+            Student Performance Report
+          </h1>
+          <p style="text-align: center; color: #666; margin-bottom: 30px;">
+            Generated: ${new Date().toLocaleDateString()} | Total Students: ${stats.length}
+          </p>
 
-  const downloadExcel = () => {
-    downloadCSV();
-    toast({
-      title: 'Success',
-      description: 'Downloaded as CSV (can be opened in Excel)'
-    });
+          <table style="width: 100%; border-collapse: collapse; margin-bottom: 30px;">
+            <thead>
+              <tr style="background-color: #6366f1; color: white;">
+                <th style="padding: 10px; border: 1px solid #ddd; text-align: left;">Student Name</th>
+                <th style="padding: 10px; border: 1px solid #ddd; text-align: center;">Submissions</th>
+                <th style="padding: 10px; border: 1px solid #ddd; text-align: center;">Avg Grade</th>
+                <th style="padding: 10px; border: 1px solid #ddd; text-align: center;">Quizzes</th>
+                <th style="padding: 10px; border: 1px solid #ddd; text-align: center;">Coding</th>
+                <th style="padding: 10px; border: 1px solid #ddd; text-align: center;">Overall</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${stats.map((s, idx) => `
+                <tr style="${idx % 2 === 0 ? 'background-color: #f3f4f6;' : ''}">
+                  <td style="padding: 10px; border: 1px solid #ddd;">${s.studentName}</td>
+                  <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">${s.gradedSubmissions}/${s.totalSubmissions}</td>
+                  <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">${s.averageGrade.toFixed(1)}%</td>
+                  <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">${s.quizAttempts} (${s.averageQuizScore.toFixed(1)}%)</td>
+                  <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">${s.codingSubmissions}</td>
+                  <td style="padding: 10px; border: 1px solid #ddd; text-align: center;"><strong>${s.overallPerformance.toFixed(1)}%</strong></td>
+                </tr>
+              `).join('')}
+            </tbody>
+          </table>
+        </div>
+      `;
+
+      const printWindow = window.open('', '', 'height=600,width=800');
+      if (printWindow) {
+        printWindow.document.write(`
+          <!DOCTYPE html>
+          <html>
+            <head>
+              <title>Student Performance Report</title>
+              <style>
+                @media print {
+                  body { margin: 0; padding: 20px; }
+                }
+              </style>
+            </head>
+            <body>
+              ${pdfContent}
+            </body>
+          </html>
+        `);
+        printWindow.document.close();
+        setTimeout(() => {
+          printWindow.focus();
+          printWindow.print();
+          printWindow.close();
+        }, 250);
+
+        toast({
+          title: 'Success',
+          description: 'Opening print dialog for PDF export'
+        });
+      }
+    } catch (error) {
+      toast({
+        title: 'Error',
+        description: 'Failed to generate PDF',
+        variant: 'destructive'
+      });
+    }
   };
 
   if (loading) {
@@ -178,25 +238,14 @@ export default function StudentPerformance() {
               ))}
             </SelectContent>
           </Select>
-          <DropdownMenu>
-            <DropdownMenuTrigger asChild>
-              <Button variant="outline">
-                <Download className="w-4 h-4 mr-2" />
-                Download
-              </Button>
-            </DropdownMenuTrigger>
-            <DropdownMenuContent>
-              <DropdownMenuItem onClick={downloadExcel}>
-                Download as Excel
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={downloadCSV}>
-                Download as CSV
-              </DropdownMenuItem>
-              <DropdownMenuItem onClick={downloadPDF}>
-                Download as PDF
-              </DropdownMenuItem>
-            </DropdownMenuContent>
-          </DropdownMenu>
+          <Button onClick={handleExportExcel} variant="outline" size="sm">
+            <FileSpreadsheet className="w-4 h-4 mr-2" />
+            Export Excel
+          </Button>
+          <Button onClick={handleExportPDF} variant="outline" size="sm">
+            <FileText className="w-4 h-4 mr-2" />
+            Export PDF
+          </Button>
         </div>
       </div>
 

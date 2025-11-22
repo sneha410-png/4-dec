@@ -66,57 +66,82 @@ An all-in-one educational platform designed to streamline the learning and teach
 - Profile card displaying name and image\n- Teacher/Course selection cards (e.g., C Programming, C++ Programming)
 - After selecting a teacher card, display:
   - Unit navigation menu
-  - Study materials access: View and download materials uploaded by teachers (organized by unit)\n  - Assignments section with submission interface and status tracking (organized by unit)
+  - **Study materials access:**
+    - View all materials uploaded by teachers (organized by unit)
+    - Download functionality for all uploaded files (PDFs, images, videos)
+    - Material preview before download
+    - File type icons and size display
+  - **Assignments section:**
+    - View all assignments posted by teachers (organized by unit)
+    - Download assignment files and attachments
+    - Assignment submission interface with file upload
+    - Submission status tracking (submitted/pending/late)
+    - View grades and feedback after teacher evaluation
   - Marks and feedback display for all submissions
-  - MCQ quizzes interface with attempt and submission functionality (organized by unit)\n  - Coding practice problems with submission capability (organized by unit)
-  - **Personal Performance Record:**\n    - Overall grade summary per teacher/course
-    - Assignment scores and submission history
+  - MCQ quizzes interface with attempt and submission functionality (organized by unit)
+  - Coding practice problems with submission capability (organized by unit)
+  - **Personal Performance Record:**
+    - Overall grade summary per teacher/course\n    - Assignment scores and submission history
     - Quiz results with date and score
     - Coding practice scores and submission history
     - Progress charts and analytics
-    - Downloadable performance report in Excel, PDF, or Word format
+    - **Download performance report with format selection:**
+      - PDF format option
+      - Excel format option\n      - Report includes all performance data (assignments, quizzes, coding practice)
   - Announcements feed (accessible after selecting teacher/course)
   - Messaging system (accessible after selecting teacher/course)
-  - Feedback form submission\n- Clean sidebar navigation
-\n### 2.6 Teacher Dashboard
+  - Feedback form submission
+- Clean sidebar navigation
+
+### 2.6 Teacher Dashboard
 - Teacher profile and course information management
 - **Unit Management:**
-  - Create, edit, and delete units
-  - Organize content within units
+  - Create, edit, and delete units\n  - Organize content within units
   - Unit-wise content overview
-- File upload functionality (PDF, images, videos) for study materials (assigned to specific units)
-- Assignment posting with deadline management (assigned to specific units)
-- **Assignment Management:**\n  - View all student submissions\n  - Track submission status (submitted/pending)
+- **Study Materials Upload:**
+  - File upload functionality (PDF, images, videos) assigned to specific units
+  - Uploaded materials automatically displayed on student side within respective units\n  - Students can view and download all uploaded materials
+  - Material management (edit, delete, reorder)
+- **Assignment Management:**
+  - Assignment posting with title, description, deadline, and file attachments (assigned to specific units)
+  - Posted assignments automatically displayed on student side within respective units
+  - Students can view assignment details and download attached files
+  - View all student submissions
+  - Track submission status (submitted/pending/late)
   - Grade assignments and provide feedback
   - Maintain submission records for each student
 - MCQ quiz creation and management system (assigned to specific units)
-- **Quiz Management:**
-  - View student quiz attempts
-  - Track quiz scores automatically
-  - Display total number of questions in each quiz
+- **Quiz Management:**\n  - View student quiz attempts\n  - Track quiz scores automatically\n  - Display total number of questions in each quiz
   - Maintain quiz performance records per student
 - Coding practice problem addition and management (assigned to specific units)
 - **Coding Practice Management:**
-  - Problem creation form with fields:
-    - Problem Title
+  - Problem creation form with fields:\n    - Problem Title
     - Problem Description with examples
     - Input Specifications
     - Output Specifications
     - Test Cases (both sample and hidden)
-  - Assign coding problems to students\n  - View student code submissions\n  - Automatic grading based on test case execution results
+  - Assign coding problems to students
+  - View student code submissions
+  - Automatic grading based on test case execution results
   - Provide feedback on code quality and correctness
-  - Track completion status\n  - Maintain coding performance records
+  - Track completion status
+  - Maintain coding performance records
 - **Student Performance Records:**
   - Individual student performance dashboard
   - Complete submission history per student
   - Grade book with all scores (assignments, quizzes, coding)
   - Performance analytics and trends
-  - Export student records in Excel, PDF, or Word format\n  - Class-wide performance comparison
+  - **Export student records with format selection:**
+    - PDF format option
+    - Excel format option
+    - Export includes complete performance data for selected student
+  - Class-wide performance comparison
 - Announcement posting (accessible after selecting student/course context)
 - Student chat interface (accessible after selecting student context)
 - Feedback submission and review
-- Organized sidebar navigation\n- **Content Management:** All uploaded materials (study materials, assignments, quizzes, coding problems) are automatically displayed on the student side within the respective units and students can interact with them\n
-### 2.7 MCQ Quiz System
+- Organized sidebar navigation
+- **Content Management:** All uploaded materials (study materials, assignments, quizzes, coding problems) are automatically displayed on the student side within the respective units and students can interact with them
+\n### 2.7 MCQ Quiz System
 **Teacher Interface:**
 - Quiz creation page (assigned to specific units)
 - MCQ question addition
@@ -129,30 +154,29 @@ An all-in-one educational platform designed to streamline the learning and teach
 
 **Student Interface:**
 - Access quizzes within selected teacher space and unit
-- Quiz overview showing total number of questions before starting
-- Quiz attempt page with countdown timer
-- Submit quiz functionality\n- Instant results display
-- Correct/incorrect answer highlighting\n- Quiz history and scores
-
-### 2.8 Coding Practice Section
+- Quiz overview showing total number of questions before starting\n- Quiz attempt page with countdown timer
+- Submit quiz functionality
+- Instant results display
+- Correct/incorrect answer highlighting
+- Quiz history and scores
+\n### 2.8 Coding Practice Section
 **Teacher Interface:**
 - Problem creation form with fields:
   - Problem Title\n  - Problem Description with examples and explanations
   - Input Specifications (format and constraints)
-  - Output Specifications (expected format)
-  - Sample Test Cases (visible to students)
+  - Output Specifications (expected format)\n  - Sample Test Cases (visible to students)
   - Hidden Test Cases (for evaluation)
   - Difficulty level (Easy/Medium/Hard)
-  - Tags (e.g., Arrays, Strings, Dynamic Programming)\n- Assign coding problems to students (organized by units)
-- View student code submissions with execution results
+  - Tags (e.g., Arrays, Strings, Dynamic Programming)
+- Assign coding problems to students (organized by units)\n- View student code submissions with execution results
 - Review submission history and attempts per student
 - Automatic score generation based on test case pass rate
-- Provide detailed feedback on code\n- Track completion and success rate per student
+- Provide detailed feedback on code
+- Track completion and success rate per student
 - Maintain coding performance records
 
 **Student Interface:**
-- Access coding problems within selected teacher space and unit
-- LeetCode-style problem page layout:
+- Access coding problems within selected teacher space and unit\n- LeetCode-style problem page layout:
   - Left panel: Problem Title, Problem Description, Input Specifications, Output Specifications, and Sample Test Cases
   - Right panel: Code editor with language selection\n- Language support: C++, Java, Python, JavaScript, Kotlin, C#
 - Interactive code editor features:
@@ -168,33 +192,38 @@ An all-in-one educational platform designed to streamline the learning and teach
   - Expected output
   - Actual output
   - Pass/Fail status for each test case
-- Automatic score generation:\n  - Score calculated based on percentage of test cases passed
+- Automatic score generation:
+  - Score calculated based on percentage of test cases passed
   - Real-time feedback after submission:
     - Success message: 'Congratulations! All test cases passed.' with score display
     - Failure message: 'Sorry! Some test cases failed.' with score and failed test case details
-- Submission history with:
-  - Timestamp
+- Submission history with:\n  - Timestamp
   - Language used
   - Test cases passed/total
-  - Score received\n  - Code snapshot
+  - Score received
+  - Code snapshot
 - Progress tracking and problem completion status
 
 ### 2.9 Assignment System
 **Teacher Interface:**
-- Assignment creation with title, description, deadline, and attachments (assigned to specific units)
+- Assignment creation with title, description, deadline, and file attachments (assigned to specific units)\n- Uploaded assignments automatically displayed on student side within respective units
+- Students can download assignment files and attachments
 - View all student submissions with timestamps
 - Grade submissions and provide detailed feedback
 - Track submission status (submitted/pending/late)
-- Maintain complete assignment records per student\n
-**Student Interface:**\n- Access assignments within selected teacher space and unit
-- View all posted assignments
+- Maintain complete assignment records per student
+
+**Student Interface:**
+- Access assignments within selected teacher space and unit
+- View all posted assignments with details
+- Download assignment files and attachments provided by teacher
 - Submit assignments with file upload
-- Track submission status\n- View grades and feedback
+- Track submission status
+- View grades and feedback
 - Assignment history and performance
-\n### 2.10 Communication Features
-- Teacher announcement broadcasting system (accessible after selecting student/course context)
-- Student-teacher chat interface (accessible after selecting teacher/course context)
-- Role-based access: Users must first select teacher/student context before accessing announcements and messages
+
+### 2.10 Communication Features
+- Teacher announcement broadcasting system (accessible after selecting student/course context)\n- Student-teacher chat interface (accessible after selecting teacher/course context)\n- Role-based access: Users must first select teacher/student context before accessing announcements and messages
 - Clean message UI design
 
 ### 2.11 Feedback System
@@ -213,13 +242,22 @@ An all-in-one educational platform designed to streamline the learning and teach
 - Quiz scores and attempts
 - Coding practice scores and submission history
 - Visual charts and progress indicators
-- Downloadable performance reports in Excel, PDF, or Word format\n
-**For Teachers:**\n- Individual student performance profiles
+- **Download performance report with format selection:**
+  - PDF format option: Generates formatted PDF report with charts and tables
+  - Excel format option: Generates spreadsheet with detailed performance data
+  - Report includes all academic records (assignments, quizzes, coding practice)
+\n**For Teachers:**
+- Individual student performance profiles
 - Complete academic records per student
 - Class-wide performance analytics
-- Submission tracking across all activities\n- Grade book with filtering and sorting
-- Export functionality for records in Excel, PDF, or Word format\n- Performance comparison tools
-\n### 2.13 Additional Features
+- Submission tracking across all activities
+- Grade book with filtering and sorting
+- **Export student records with format selection:**
+  - PDF format option: Generates formatted PDF report for selected student
+  - Excel format option: Generates spreadsheet with complete student data
+  - Export includes all performance metrics and submission history
+- Performance comparison tools\n
+### 2.13 Additional Features
 - Search functionality
 - Filter options
 - Dark/Light mode toggle
@@ -229,24 +267,27 @@ An all-in-one educational platform designed to streamline the learning and teach
 
 ## 3. Design Style
 
-### 3.1 Color Scheme\n- Primary colors: Indigo and Purple for main interface elements and navigation
+### 3.1 Color Scheme
+- Primary colors: Indigo and Purple for main interface elements and navigation
 - Accent colors: Teal for interactive elements, Yellow for highlights and notifications
 - Background: White base with Soft Grey sections for visual separation
-- Success indicator: Green for 'Congratulations' messages and passed test cases
-- Error indicator: Red for 'Sorry' messages and failed test cases
+- Success indicator: Green for 'Congratulations' messages and passed test cases\n- Error indicator: Red for 'Sorry' messages and failed test cases
 
 ### 3.2 Typography
 - Font families: Poppins, Inter, or Nunito for clean readability
 - Monospace font (e.g., Fira Code, Monaco) for code editor
 
 ### 3.3 Visual Elements
-- Rounded card components with soft drop shadows for depth (used for teacher/course selection cards)
-- Smooth spacing and consistent padding throughout interface
+- Rounded card components with soft drop shadows for depth (used for teacher/course selection cards)\n- Smooth spacing and consistent padding throughout interface
 - Rounded edges on buttons and containers
-- Minimal and clean UI approach avoiding visual clutter\n- Split-panel layout for coding problems (description on left, editor on right)
+- Minimal and clean UI approach avoiding visual clutter
+- Split-panel layout for coding problems (description on left, editor on right)
 - Color-coded test case results (green for pass, red for fail)
+- Download icons and buttons with clear visual indicators
 
 ### 3.4 Layout Style
 - Modern dashboard-style layout with card-based organization
-- Responsive design adapting to different screen sizes\n- Sidebar navigation for easy access to main sections and units
-- Professional appearance similar to enterprise dashboards\n- LeetCode-inspired coding interface with clean separation of problem description and code editor
+- Responsive design adapting to different screen sizes
+- Sidebar navigation for easy access to main sections and units
+- Professional appearance similar to enterprise dashboards
+- LeetCode-inspired coding interface with clean separation of problem description and code editor
