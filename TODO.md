@@ -1,81 +1,35 @@
-# Fusion Educational Platform - Implementation Plan
+# Implementation Plan: Enhanced Fusion Platform
 
-## Phase 1: Setup & Configuration
-- [x] Initialize Supabase
-- [x] Create database schema with migrations
-- [x] Set up storage buckets for file uploads
-- [x] Configure environment variables
-- [x] Update design system (colors, typography)
+## Requirements
+1. ✅ Role selection in signup/login (already exists)
+2. Enhanced coding practice with teacher grading
+3. Remove "How it works" and testimonials from Home
+4. Add unit-wise organization (subjects/courses)
+5. Multi-teacher support with teacher selection cards
+6. Restructure dashboards for unit-based navigation
 
-## Phase 2: Authentication & Core Structure
-- [x] Create types and interfaces
-- [x] Set up authentication system
-- [x] Create Login page
-- [x] Create routes configuration
-- [x] Update App.tsx with auth providers
+## Implementation Steps
 
-## Phase 3: Home Page
-- [x] Create Hero section
-- [x] Create Features showcase
-- [x] Create Workflow section
-- [x] Create Testimonials section
-- [x] Add feedback button
+### Phase 1: Database Schema Updates
+- [ ] Create units/subjects table
+- [ ] Create teacher_subjects table (teacher-subject associations)
+- [ ] Create student_enrollments table (student-teacher-subject)
+- [ ] Update assignments, quizzes, coding_problems to link to units
+- [ ] Add marks and feedback to coding_submissions
 
-## Phase 4: Student Dashboard
-- [x] Create Student Dashboard layout
-- [x] Study materials viewer
-- [x] Assignments section
-- [x] MCQ quizzes interface
-- [x] Coding practice interface
-- [x] Announcements feed
-- [x] Chat interface
-- [x] Feedback form
+### Phase 2: Home Page Cleanup
+- [ ] Remove "How it works" section
+- [ ] Remove testimonials section
 
-## Phase 5: Teacher Dashboard
-- [x] Create Teacher Dashboard layout
-- [x] File upload interface
-- [x] Assignment creation and management
-- [x] Submission review interface
-- [x] MCQ quiz creation
-- [x] Coding problem creation
-- [x] Announcement posting
-- [x] Chat interface
-- [x] Feedback review
+### Phase 3: Teacher Features
+- [ ] Subject/unit management
+- [ ] Coding submission grading interface
+- [ ] Unit-wise content organization
 
-## Phase 6: MCQ Quiz System
-- [x] Quiz creation interface (teacher)
-- [x] Quiz attempt interface (student) - Basic view created
-- [ ] Timer functionality - To be implemented in separate quiz page
-- [ ] Results display - To be implemented in separate quiz page
-- [ ] Answer highlighting - To be implemented in separate quiz page
+### Phase 4: Student Features
+- [ ] Teacher selection cards
+- [ ] Unit-wise navigation
+- [ ] View coding grades
 
-## Phase 7: Coding Practice System
-- [x] Problem creation interface (teacher)
-- [x] Code editor component - Basic view created
-- [ ] Multi-language support - To be implemented in separate coding page
-- [ ] Test case execution - To be implemented in separate coding page
-- [ ] Submission tracking - To be implemented in separate coding page
-
-## Phase 8: Communication Features
-- [x] Announcements system
-- [x] Chat messaging system
-- [ ] Notifications - Basic structure in place
-
-## Phase 9: Additional Features
-- [x] Dark/Light mode
-- [x] Search functionality (in study materials)
-- [ ] Filter options - Partially implemented
-- [ ] Deadline countdown timers - Status badges implemented
-- [x] Admin panel for feedback
-
-## Phase 10: Testing & Polish
-- [x] Run linting
-- [ ] Test all features
-- [ ] Fix any issues
-- [ ] Final review
-
-## Notes
-- Core functionality is complete and operational
-- Quiz and coding practice pages need dedicated full-page implementations for actual quiz-taking and code editing
-- The platform is ready for basic use with all CRUD operations functional
-- First registered user automatically becomes a teacher (admin)
+### Phase 5: Testing
+- [ ] Verify all features work

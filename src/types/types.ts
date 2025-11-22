@@ -10,6 +10,22 @@ export interface Profile {
   created_at: string;
 }
 
+export interface Unit {
+  id: string;
+  teacher_id: string;
+  name: string;
+  description: string | null;
+  code: string;
+  created_at: string;
+}
+
+export interface StudentEnrollment {
+  id: string;
+  student_id: string;
+  unit_id: string;
+  enrolled_at: string;
+}
+
 export interface StudyMaterial {
   id: string;
   title: string;
@@ -17,6 +33,7 @@ export interface StudyMaterial {
   file_url: string;
   file_type: string;
   uploaded_by: string;
+  unit_id: string | null;
   created_at: string;
 }
 
@@ -27,6 +44,7 @@ export interface Assignment {
   deadline: string;
   max_marks: number;
   created_by: string;
+  unit_id: string | null;
   created_at: string;
 }
 
@@ -47,6 +65,7 @@ export interface Quiz {
   description: string | null;
   time_limit: number;
   created_by: string;
+  unit_id: string | null;
   created_at: string;
 }
 
@@ -84,6 +103,7 @@ export interface CodingProblem {
   test_cases: Array<{ input: string; output: string }>;
   difficulty: 'easy' | 'medium' | 'hard';
   created_by: string;
+  unit_id: string | null;
   created_at: string;
 }
 
@@ -95,6 +115,10 @@ export interface CodingSubmission {
   language: 'javascript' | 'python' | 'cpp';
   status: 'pending' | 'passed' | 'failed';
   test_results: Array<{ passed: boolean; input: string; expected: string; actual: string }> | null;
+  marks: number | null;
+  max_marks: number;
+  feedback: string | null;
+  graded_at: string | null;
   submitted_at: string;
 }
 
@@ -103,6 +127,7 @@ export interface Announcement {
   title: string;
   content: string;
   created_by: string;
+  unit_id: string | null;
   created_at: string;
 }
 
@@ -140,4 +165,13 @@ export interface MessageWithProfile extends Message {
 
 export interface AnnouncementWithProfile extends Announcement {
   profile?: Profile;
+}
+
+export interface UnitWithTeacher extends Unit {
+  teacher?: Profile;
+}
+
+export interface UnitWithEnrollment extends Unit {
+  teacher?: Profile;
+  isEnrolled?: boolean;
 }
