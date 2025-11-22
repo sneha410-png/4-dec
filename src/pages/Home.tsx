@@ -59,32 +59,23 @@ export default function Home() {
       <section className="relative py-20 xl:py-32 px-4 overflow-hidden">
         <div className="absolute inset-0 gradient-bg opacity-10"></div>
         <div className="container mx-auto relative z-10">
-          <div className="grid xl:grid-cols-2 gap-12 items-center">
-            <div className="space-y-6">
-              <h1 className="text-4xl xl:text-6xl font-bold leading-tight">
-                FUSION —{' '}
-                <span className="gradient-text">Faculty Student Interactive Online Network</span>
-              </h1>
-              <p className="text-lg xl:text-xl text-muted-foreground">
-                A Teaching-Learning Assessment Platform for Programming Languages
-              </p>
-              <div className="flex flex-col xl:flex-row gap-4">
-                <Button size="lg" onClick={() => navigate('/dashboard')}>
-                  Get Started
-                </Button>
-                <Button size="lg" variant="outline" onClick={() => {
-                  document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
-                }}>
-                  Explore Features
-                </Button>
-              </div>
-            </div>
-            <div className="relative">
-              <img
-                src="https://miaoda-site-img.s3cdn.medo.dev/images/41fd8f7d-5559-4d2e-999f-29821da0db01.jpg"
-                alt="Students learning with digital platform"
-                className="rounded-lg shadow-2xl w-full"
-              />
+          <div className="max-w-4xl mx-auto text-center space-y-6">
+            <h1 className="text-4xl xl:text-6xl font-bold leading-tight">
+              FUSION —{' '}
+              <span className="gradient-text">Faculty Student Interactive Online Network</span>
+            </h1>
+            <p className="text-lg xl:text-xl text-muted-foreground">
+              A Teaching-Learning Assessment Platform for Programming Languages
+            </p>
+            <div className="flex flex-col xl:flex-row gap-4 justify-center">
+              <Button size="lg" onClick={() => navigate('/dashboard')}>
+                Get Started
+              </Button>
+              <Button size="lg" variant="outline" onClick={() => {
+                document.getElementById('features')?.scrollIntoView({ behavior: 'smooth' });
+              }}>
+                Explore Features
+              </Button>
             </div>
           </div>
         </div>
