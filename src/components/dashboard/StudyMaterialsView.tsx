@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/db/supabase';
+import { useUnit } from '@/contexts/UnitContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -7,6 +8,7 @@ import { Download, FileText, Image, Video, Search } from 'lucide-react';
 import type { StudyMaterial } from '@/types/types';
 
 export default function StudyMaterialsView() {
+  const { language, unit } = useUnit();
   const [materials, setMaterials] = useState<StudyMaterial[]>([]);
   const [filteredMaterials, setFilteredMaterials] = useState<StudyMaterial[]>([]);
   const [loading, setLoading] = useState(true);
@@ -14,7 +16,7 @@ export default function StudyMaterialsView() {
 
   useEffect(() => {
     fetchMaterials();
-  }, []);
+  }, [language, unit]);
 
   useEffect(() => {
     if (searchQuery) {
@@ -32,6 +34,8 @@ export default function StudyMaterialsView() {
     const { data } = await supabase
       .from('study_materials')
       .select('*')
+      .eq('language', language)
+      .eq('unit', unit)
       .order('created_at', { ascending: false });
 
     setMaterials(Array.isArray(data) ? data : []);

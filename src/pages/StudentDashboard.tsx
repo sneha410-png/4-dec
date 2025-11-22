@@ -2,23 +2,26 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/db/supabase';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { BookOpen, FileText, Brain, Code, Bell, MessageSquare, TrendingUp, Layers } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { BookOpen, FileText, Brain, Code, Bell, MessageSquare, TrendingUp, RefreshCw } from 'lucide-react';
 import { useAuth } from 'miaoda-auth-react';
+import { useUnit } from '@/contexts/UnitContext';
+import { useNavigate } from 'react-router-dom';
 import StudyMaterialsView from '@/components/dashboard/StudyMaterialsView';
 import AssignmentsView from '@/components/dashboard/AssignmentsView';
 import QuizzesView from '@/components/dashboard/QuizzesView';
 import AnnouncementsView from '@/components/dashboard/AnnouncementsView';
 import MessagesView from '@/components/dashboard/MessagesView';
 import PerformanceView from '@/components/dashboard/PerformanceView';
-import UnitSelection from '@/components/dashboard/UnitSelection';
 import StudentCodingProblems from '@/components/coding/StudentCodingProblems';
 import type { Profile } from '@/types/types';
 
 export default function StudentDashboard() {
   const { user } = useAuth();
+  const { language, unit } = useUnit();
+  const navigate = useNavigate();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
-  const [selectedUnitId, setSelectedUnitId] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -39,6 +42,10 @@ export default function StudentDashboard() {
     fetchProfile();
   }, [user]);
 
+  const handleChangeUnit = () => {
+    navigate('/unit-selection');
+  };
+
   if (loading) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -53,25 +60,33 @@ export default function StudentDashboard() {
         {/* Profile Card */}
         <Card className="mb-6">
           <CardHeader>
-            <div className="flex items-center gap-4">
-              <div className="w-16 h-16 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-2xl font-bold">
-                {profile?.full_name?.charAt(0) || profile?.username?.charAt(0) || 'S'}
+            <div className="flex items-center justify-between">
+              <div className="flex items-center gap-4">
+                <div className="w-16 h-16 rounded-full bg-primary text-primary-foreground flex items-center justify-center text-2xl font-bold">
+                  {profile?.full_name?.charAt(0) || profile?.username?.charAt(0) || 'S'}
+                </div>
+                <div>
+                  <CardTitle className="text-2xl">{profile?.full_name || profile?.username}</CardTitle>
+                  <CardDescription>Student Dashboard</CardDescription>
+                </div>
               </div>
-              <div>
-                <CardTitle className="text-2xl">{profile?.full_name || profile?.username}</CardTitle>
-                <CardDescription>Student Dashboard</CardDescription>
+              <div className="flex items-center gap-4">
+                <div className="text-right">
+                  <div className="text-sm font-medium text-muted-foreground">Current Learning Path</div>
+                  <div className="text-lg font-bold">{language} - Unit {unit}</div>
+                </div>
+                <Button onClick={handleChangeUnit} variant="outline" size="sm">
+                  <RefreshCw className="w-4 h-4 mr-2" />
+                  Change Unit
+                </Button>
               </div>
             </div>
           </CardHeader>
         </Card>
 
         {/* Main Content */}
-        <Tabs defaultValue="units" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-4 xl:grid-cols-8 gap-1">
-            <TabsTrigger value="units">
-              <Layers className="w-4 h-4 mr-2" />
-              <span className="hidden xl:inline">My Units</span>
-            </TabsTrigger>
+        <Tabs defaultValue="materials" className="space-y-4">
+          <TabsList className="grid w-full grid-cols-4 xl:grid-cols-7 gap-1">
             <TabsTrigger value="materials">
               <BookOpen className="w-4 h-4 mr-2" />
               <span className="hidden xl:inline">Materials</span>
@@ -102,13 +117,6 @@ export default function StudentDashboard() {
             </TabsTrigger>
           </TabsList>
 
-          <TabsContent value="units">
-            <UnitSelection 
-              onUnitSelect={setSelectedUnitId}
-              selectedUnitId={selectedUnitId}
-            />
-          </TabsContent>
-
           <TabsContent value="materials">
             <StudyMaterialsView />
           </TabsContent>
@@ -122,7 +130,7 @@ export default function StudentDashboard() {
           </TabsContent>
 
           <TabsContent value="coding">
-            <StudentCodingProblems unitId={selectedUnitId} />
+            <StudentCodingProblems />
           </TabsContent>
 
           <TabsContent value="performance">

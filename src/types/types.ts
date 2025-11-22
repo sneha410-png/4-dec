@@ -34,6 +34,8 @@ export interface StudyMaterial {
   file_type: string;
   uploaded_by: string;
   unit_id: string | null;
+  language: string;
+  unit: number;
   created_at: string;
 }
 
@@ -45,6 +47,8 @@ export interface Assignment {
   max_marks: number;
   created_by: string;
   unit_id: string | null;
+  language: string;
+  unit: number;
   created_at: string;
 }
 

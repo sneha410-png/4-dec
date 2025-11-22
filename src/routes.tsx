@@ -2,6 +2,7 @@ import Home from './pages/Home';
 import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
 import QuizAttempt from './pages/QuizAttempt';
+import UnitSelection from './pages/UnitSelection';
 import type { ReactNode } from 'react';
 
 export interface RouteConfig {
@@ -17,6 +18,12 @@ const routes: RouteConfig[] = [
     path: '/',
     element: <Home />,
     visible: true
+  },
+  {
+    name: 'Unit Selection',
+    path: '/unit-selection',
+    element: <UnitSelection />,
+    visible: false
   },
   {
     name: 'Dashboard',
