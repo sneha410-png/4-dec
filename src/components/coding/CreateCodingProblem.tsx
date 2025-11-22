@@ -82,17 +82,22 @@ export default function CreateCodingProblem() {
     setSubmitting(true);
 
     const unitId = formData.get('unit_id') as string;
+    const title = formData.get('title') as string;
+    const description = formData.get('description') as string;
+    const input = formData.get('input') as string;
+    const output = formData.get('output') as string;
+
     const problemData = {
       created_by: user.id,
       unit_id: unitId === 'none' ? null : unitId,
-      title: formData.get('title') as string,
-      description: formData.get('description') as string,
-      difficulty: formData.get('difficulty') as string,
-      input_format: formData.get('input_format') as string,
-      output_format: formData.get('output_format') as string,
-      constraints: formData.get('constraints') as string,
-      sample_input: formData.get('sample_input') as string,
-      sample_output: formData.get('sample_output') as string,
+      title,
+      description,
+      difficulty: 'medium',
+      input_format: input,
+      output_format: output,
+      constraints: '',
+      sample_input: validTestCases[0].input,
+      sample_output: validTestCases[0].output,
       test_cases: validTestCases
     };
 
@@ -131,30 +136,14 @@ export default function CreateCodingProblem() {
       </CardHeader>
       <CardContent>
         <form onSubmit={handleSubmit} className="space-y-6">
-          <div className="grid xl:grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="title">Problem Title *</Label>
-              <Input
-                id="title"
-                name="title"
-                placeholder="e.g., Two Sum"
-                required
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="difficulty">Difficulty *</Label>
-              <Select name="difficulty" required defaultValue="easy">
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="easy">Easy</SelectItem>
-                  <SelectItem value="medium">Medium</SelectItem>
-                  <SelectItem value="hard">Hard</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
+          <div>
+            <Label htmlFor="title">Problem Title *</Label>
+            <Input
+              id="title"
+              name="title"
+              placeholder="e.g., Two Sum"
+              required
+            />
           </div>
 
           <div>
@@ -187,56 +176,22 @@ export default function CreateCodingProblem() {
 
           <div className="grid xl:grid-cols-2 gap-4">
             <div>
-              <Label htmlFor="input_format">Input Format *</Label>
+              <Label htmlFor="input">Input Description *</Label>
               <Textarea
-                id="input_format"
-                name="input_format"
-                placeholder="Describe the input format..."
+                id="input"
+                name="input"
+                placeholder="Describe what input the solution receives..."
                 rows={3}
                 required
               />
             </div>
 
             <div>
-              <Label htmlFor="output_format">Output Format *</Label>
+              <Label htmlFor="output">Output Description *</Label>
               <Textarea
-                id="output_format"
-                name="output_format"
-                placeholder="Describe the output format..."
-                rows={3}
-                required
-              />
-            </div>
-          </div>
-
-          <div>
-            <Label htmlFor="constraints">Constraints</Label>
-            <Textarea
-              id="constraints"
-              name="constraints"
-              placeholder="e.g., 1 <= n <= 1000"
-              rows={2}
-            />
-          </div>
-
-          <div className="grid xl:grid-cols-2 gap-4">
-            <div>
-              <Label htmlFor="sample_input">Sample Input *</Label>
-              <Textarea
-                id="sample_input"
-                name="sample_input"
-                placeholder="Example input..."
-                rows={3}
-                required
-              />
-            </div>
-
-            <div>
-              <Label htmlFor="sample_output">Sample Output *</Label>
-              <Textarea
-                id="sample_output"
-                name="sample_output"
-                placeholder="Expected output..."
+                id="output"
+                name="output"
+                placeholder="Describe what output the solution should return..."
                 rows={3}
                 required
               />

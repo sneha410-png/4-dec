@@ -16,6 +16,7 @@ export default function QuizzesManage() {
   const { user } = useAuth();
   const { toast } = useToast();
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
+  const [questionCounts, setQuestionCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
@@ -33,7 +34,18 @@ export default function QuizzesManage() {
       .select('*')
       .order('created_at', { ascending: false });
 
-    setQuizzes(Array.isArray(data) ? data : []);
+    const quizList = Array.isArray(data) ? data : [];
+    setQuizzes(quizList);
+
+    const counts: Record<string, number> = {};
+    for (const quiz of quizList) {
+      const { count } = await supabase
+        .from('quiz_questions')
+        .select('*', { count: 'exact', head: true })
+        .eq('quiz_id', quiz.id);
+      counts[quiz.id] = count || 0;
+    }
+    setQuestionCounts(counts);
     setLoading(false);
   };
 
@@ -45,6 +57,12 @@ export default function QuizzesManage() {
       .order('order_num', { ascending: true });
 
     setQuestions(Array.isArray(data) ? data : []);
+    
+    const { count } = await supabase
+      .from('quiz_questions')
+      .select('*', { count: 'exact', head: true })
+      .eq('quiz_id', quizId);
+    setQuestionCounts(prev => ({ ...prev, [quizId]: count || 0 }));
   };
 
   const handleCreate = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -197,8 +215,13 @@ export default function QuizzesManage() {
                 {quiz.description && <CardDescription>{quiz.description}</CardDescription>}
               </CardHeader>
               <CardContent className="space-y-3">
-                <div className="text-sm">
-                  <span className="font-semibold">Time Limit:</span> {quiz.time_limit} minutes
+                <div className="flex items-center justify-between text-sm">
+                  <div>
+                    <span className="font-semibold">Time Limit:</span> {quiz.time_limit} minutes
+                  </div>
+                  <div className="bg-primary/10 text-primary px-3 py-1 rounded-full font-semibold">
+                    {questionCounts[quiz.id] || 0} Questions
+                  </div>
                 </div>
                 <div className="flex gap-2">
                   <Dialog onOpenChange={(open) => {

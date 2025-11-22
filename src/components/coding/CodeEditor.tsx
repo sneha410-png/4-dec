@@ -28,7 +28,7 @@ export default function CodeEditor({ problem, onSubmitSuccess }: CodeEditorProps
   const { user } = useAuth();
   const { toast } = useToast();
   const [code, setCode] = useState('');
-  const [language, setLanguage] = useState<'javascript' | 'python' | 'cpp'>('javascript');
+  const [language, setLanguage] = useState<'javascript' | 'python' | 'cpp' | 'java' | 'kotlin' | 'csharp'>('javascript');
   const [running, setRunning] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [testResults, setTestResults] = useState<TestResult[]>([]);
@@ -48,6 +48,12 @@ export default function CodeEditor({ problem, onSubmitSuccess }: CodeEditorProps
         return '# Write your Python code here\ndef solution(input):\n    # Your code here\n    return output\n';
       case 'cpp':
         return '// Write your C++ code here\n#include <iostream>\nusing namespace std;\n\nint main() {\n    // Your code here\n    return 0;\n}\n';
+      case 'java':
+        return '// Write your Java code here\npublic class Solution {\n    public static void main(String[] args) {\n        // Your code here\n    }\n}\n';
+      case 'kotlin':
+        return '// Write your Kotlin code here\nfun main() {\n    // Your code here\n}\n';
+      case 'csharp':
+        return '// Write your C# code here\nusing System;\n\nclass Solution {\n    static void Main() {\n        // Your code here\n    }\n}\n';
       default:
         return '';
     }
@@ -61,10 +67,8 @@ export default function CodeEditor({ problem, onSubmitSuccess }: CodeEditorProps
           return solution(input);
         `);
         return String(func(input));
-      } else if (language === 'python') {
-        return 'Python execution not available in browser. Please submit for evaluation.';
-      } else if (language === 'cpp') {
-        return 'C++ execution not available in browser. Please submit for evaluation.';
+      } else {
+        return `${language.toUpperCase()} execution not available in browser. Please submit for evaluation.`;
       }
       return '';
     } catch (error) {
@@ -295,6 +299,9 @@ export default function CodeEditor({ problem, onSubmitSuccess }: CodeEditorProps
                 <SelectItem value="javascript">JavaScript</SelectItem>
                 <SelectItem value="python">Python</SelectItem>
                 <SelectItem value="cpp">C++</SelectItem>
+                <SelectItem value="java">Java</SelectItem>
+                <SelectItem value="kotlin">Kotlin</SelectItem>
+                <SelectItem value="csharp">C#</SelectItem>
               </SelectContent>
             </Select>
           </div>

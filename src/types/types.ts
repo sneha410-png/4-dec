@@ -112,7 +112,7 @@ export interface CodingSubmission {
   problem_id: string;
   student_id: string;
   code: string;
-  language: 'javascript' | 'python' | 'cpp';
+  language: 'javascript' | 'python' | 'cpp' | 'java' | 'kotlin' | 'csharp';
   status: 'pending' | 'passed' | 'failed';
   test_results: Array<{ passed: boolean; input: string; expected: string; actual: string }> | null;
   marks: number | null;
@@ -128,6 +128,8 @@ export interface Announcement {
   content: string;
   created_by: string;
   unit_id: string | null;
+  recipient_type: 'all' | 'students' | 'teachers' | 'specific';
+  recipient_id: string | null;
   created_at: string;
 }
 

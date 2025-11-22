@@ -5,23 +5,45 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { Plus, Trash2, Loader2 } from 'lucide-react';
 import { useAuth } from 'miaoda-auth-react';
 import { useToast } from '@/hooks/use-toast';
-import type { Announcement } from '@/types/types';
+import type { Announcement, Profile } from '@/types/types';
 
 export default function AnnouncementsManage() {
   const { user } = useAuth();
   const { toast } = useToast();
   const [announcements, setAnnouncements] = useState<Announcement[]>([]);
+  const [students, setStudents] = useState<Profile[]>([]);
+  const [teachers, setTeachers] = useState<Profile[]>([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [recipientType, setRecipientType] = useState<'all' | 'students' | 'teachers' | 'specific'>('all');
 
   useEffect(() => {
     fetchAnnouncements();
+    fetchUsers();
   }, []);
+
+  const fetchUsers = async () => {
+    const { data: studentsData } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('role', 'student')
+      .order('full_name', { ascending: true });
+
+    const { data: teachersData } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('role', 'teacher')
+      .order('full_name', { ascending: true });
+
+    setStudents(Array.isArray(studentsData) ? studentsData : []);
+    setTeachers(Array.isArray(teachersData) ? teachersData : []);
+  };
 
   const fetchAnnouncements = async () => {
     const { data } = await supabase
@@ -41,11 +63,14 @@ export default function AnnouncementsManage() {
     const formData = new FormData(e.currentTarget);
     const title = formData.get('title') as string;
     const content = formData.get('content') as string;
+    const recipientId = formData.get('recipient_id') as string;
 
     const { error } = await supabase.from('announcements').insert({
       title,
       content,
-      created_by: user.id
+      created_by: user.id,
+      recipient_type: recipientType,
+      recipient_id: recipientType === 'specific' && recipientId !== 'none' ? recipientId : null
     });
 
     if (error) {
@@ -60,6 +85,7 @@ export default function AnnouncementsManage() {
         description: 'Announcement posted successfully'
       });
       setDialogOpen(false);
+      setRecipientType('all');
       fetchAnnouncements();
       (e.target as HTMLFormElement).reset();
     }
@@ -114,6 +140,53 @@ export default function AnnouncementsManage() {
                 <Label htmlFor="content">Content</Label>
                 <Textarea id="content" name="content" rows={6} required disabled={creating} />
               </div>
+              <div className="space-y-2">
+                <Label htmlFor="recipient_type">Send To</Label>
+                <Select value={recipientType} onValueChange={(val) => setRecipientType(val as any)} disabled={creating}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="all">Everyone</SelectItem>
+                    <SelectItem value="students">All Students</SelectItem>
+                    <SelectItem value="teachers">All Teachers</SelectItem>
+                    <SelectItem value="specific">Specific Person</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              {recipientType === 'specific' && (
+                <div className="space-y-2">
+                  <Label htmlFor="recipient_id">Select Recipient</Label>
+                  <Select name="recipient_id" defaultValue="none" disabled={creating}>
+                    <SelectTrigger>
+                      <SelectValue />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="none">Select a person</SelectItem>
+                      {students.length > 0 && (
+                        <>
+                          <SelectItem value="students-header" disabled>--- Students ---</SelectItem>
+                          {students.map(student => (
+                            <SelectItem key={student.id} value={student.id}>
+                              {student.full_name || student.username}
+                            </SelectItem>
+                          ))}
+                        </>
+                      )}
+                      {teachers.length > 0 && (
+                        <>
+                          <SelectItem value="teachers-header" disabled>--- Teachers ---</SelectItem>
+                          {teachers.map(teacher => (
+                            <SelectItem key={teacher.id} value={teacher.id}>
+                              {teacher.full_name || teacher.username}
+                            </SelectItem>
+                          ))}
+                        </>
+                      )}
+                    </SelectContent>
+                  </Select>
+                </div>
+              )}
               <Button type="submit" className="w-full" disabled={creating}>
                 {creating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Post

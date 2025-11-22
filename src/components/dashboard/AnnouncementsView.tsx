@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/db/supabase';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Bell } from 'lucide-react';
+import { useAuth } from 'miaoda-auth-react';
 import type { Announcement, Profile } from '@/types/types';
 
 interface AnnouncementWithProfile extends Announcement {
@@ -9,17 +10,42 @@ interface AnnouncementWithProfile extends Announcement {
 }
 
 export default function AnnouncementsView() {
+  const { user } = useAuth();
   const [announcements, setAnnouncements] = useState<AnnouncementWithProfile[]>([]);
+  const [userProfile, setUserProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    fetchAnnouncements();
-  }, []);
+    if (user) {
+      fetchUserProfile();
+    }
+  }, [user]);
+
+  useEffect(() => {
+    if (userProfile) {
+      fetchAnnouncements();
+    }
+  }, [userProfile]);
+
+  const fetchUserProfile = async () => {
+    if (!user) return;
+
+    const { data } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    setUserProfile(data);
+  };
 
   const fetchAnnouncements = async () => {
+    if (!user || !userProfile) return;
+
     const { data } = await supabase
       .from('announcements')
       .select('*, profile:profiles(*)')
+      .or(`recipient_type.eq.all,recipient_type.eq.${userProfile.role}s,and(recipient_type.eq.specific,recipient_id.eq.${user.id})`)
       .order('created_at', { ascending: false });
 
     setAnnouncements(Array.isArray(data) ? data : []);

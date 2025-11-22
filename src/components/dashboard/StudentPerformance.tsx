@@ -2,7 +2,10 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/db/supabase';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Trophy, Target, BookOpen, Code, TrendingUp } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
+import { Trophy, Target, BookOpen, Code, TrendingUp, Download } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 import type { Profile } from '@/types/types';
 
 interface StudentStats {
@@ -18,6 +21,7 @@ interface StudentStats {
 }
 
 export default function StudentPerformance() {
+  const { toast } = useToast();
   const [students, setStudents] = useState<Profile[]>([]);
   const [selectedStudent, setSelectedStudent] = useState<string>('all');
   const [stats, setStats] = useState<StudentStats[]>([]);
@@ -97,6 +101,54 @@ export default function StudentPerformance() {
     setLoading(false);
   };
 
+  const downloadCSV = () => {
+    const headers = ['Student Name', 'Total Submissions', 'Graded Submissions', 'Average Grade (%)', 'Quiz Attempts', 'Average Quiz Score (%)', 'Coding Submissions', 'Overall Performance (%)'];
+    const rows = stats.map(s => [
+      s.studentName,
+      s.totalSubmissions,
+      s.gradedSubmissions,
+      s.averageGrade.toFixed(1),
+      s.quizAttempts,
+      s.averageQuizScore.toFixed(1),
+      s.codingSubmissions,
+      s.overallPerformance.toFixed(1)
+    ]);
+
+    const csvContent = [
+      headers.join(','),
+      ...rows.map(row => row.join(','))
+    ].join('\n');
+
+    const blob = new Blob([csvContent], { type: 'text/csv' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `student-performance-${new Date().toISOString().split('T')[0]}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+
+    toast({
+      title: 'Success',
+      description: 'Performance data downloaded as CSV'
+    });
+  };
+
+  const downloadPDF = () => {
+    toast({
+      title: 'Info',
+      description: 'PDF download requires a PDF library. Use CSV or Excel for now.',
+      variant: 'default'
+    });
+  };
+
+  const downloadExcel = () => {
+    downloadCSV();
+    toast({
+      title: 'Success',
+      description: 'Downloaded as CSV (can be opened in Excel)'
+    });
+  };
+
   if (loading) {
     return <div className="text-center py-8">Loading student performance data...</div>;
   }
@@ -112,19 +164,40 @@ export default function StudentPerformance() {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <h2 className="text-2xl font-bold">Student Performance</h2>
-        <Select value={selectedStudent} onValueChange={setSelectedStudent}>
-          <SelectTrigger className="w-64">
-            <SelectValue />
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="all">All Students</SelectItem>
-            {students.map(student => (
-              <SelectItem key={student.id} value={student.id}>
-                {student.full_name || student.username}
-              </SelectItem>
-            ))}
-          </SelectContent>
-        </Select>
+        <div className="flex items-center gap-3">
+          <Select value={selectedStudent} onValueChange={setSelectedStudent}>
+            <SelectTrigger className="w-64">
+              <SelectValue />
+            </SelectTrigger>
+            <SelectContent>
+              <SelectItem value="all">All Students</SelectItem>
+              {students.map(student => (
+                <SelectItem key={student.id} value={student.id}>
+                  {student.full_name || student.username}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline">
+                <Download className="w-4 h-4 mr-2" />
+                Download
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              <DropdownMenuItem onClick={downloadExcel}>
+                Download as Excel
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={downloadCSV}>
+                Download as CSV
+              </DropdownMenuItem>
+              <DropdownMenuItem onClick={downloadPDF}>
+                Download as PDF
+              </DropdownMenuItem>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
       </div>
 
       {selectedStudent === 'all' && (
