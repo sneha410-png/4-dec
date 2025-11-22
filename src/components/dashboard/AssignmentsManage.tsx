@@ -30,6 +30,26 @@ export default function AssignmentsManage() {
 
   useEffect(() => {
     fetchAssignments();
+
+    // Subscribe to real-time changes
+    const channel = supabase
+      .channel('assignments_manage_changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'assignments'
+        },
+        () => {
+          fetchAssignments();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   const fetchAssignments = async () => {

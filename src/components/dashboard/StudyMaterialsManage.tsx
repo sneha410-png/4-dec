@@ -22,6 +22,26 @@ export default function StudyMaterialsManage() {
 
   useEffect(() => {
     fetchMaterials();
+
+    // Subscribe to real-time changes
+    const channel = supabase
+      .channel('study_materials_manage_changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'study_materials'
+        },
+        () => {
+          fetchMaterials();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   const fetchMaterials = async () => {

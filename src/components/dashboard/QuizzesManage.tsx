@@ -26,6 +26,26 @@ export default function QuizzesManage() {
 
   useEffect(() => {
     fetchQuizzes();
+
+    // Subscribe to real-time changes
+    const channel = supabase
+      .channel('quizzes_manage_changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'quizzes'
+        },
+        () => {
+          fetchQuizzes();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   const fetchQuizzes = async () => {

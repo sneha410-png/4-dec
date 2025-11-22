@@ -22,6 +22,26 @@ export default function CodingProblemsManage() {
 
   useEffect(() => {
     fetchProblems();
+
+    // Subscribe to real-time changes
+    const channel = supabase
+      .channel('coding_problems_manage_changes')
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'coding_problems'
+        },
+        () => {
+          fetchProblems();
+        }
+      )
+      .subscribe();
+
+    return () => {
+      supabase.removeChannel(channel);
+    };
   }, []);
 
   const fetchProblems = async () => {
