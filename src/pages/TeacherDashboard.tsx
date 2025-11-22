@@ -2,16 +2,18 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/db/supabase';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { BookOpen, FileText, Brain, Code, Bell, MessageSquare, Star, TrendingUp } from 'lucide-react';
+import { BookOpen, FileText, Brain, Code, Bell, MessageSquare, Star, TrendingUp, Layers } from 'lucide-react';
 import { useAuth } from 'miaoda-auth-react';
 import StudyMaterialsManage from '@/components/dashboard/StudyMaterialsManage';
 import AssignmentsManage from '@/components/dashboard/AssignmentsManage';
 import QuizzesManage from '@/components/dashboard/QuizzesManage';
-import CodingProblemsManage from '@/components/dashboard/CodingProblemsManage';
 import AnnouncementsManage from '@/components/dashboard/AnnouncementsManage';
 import MessagesView from '@/components/dashboard/MessagesView';
 import FeedbackView from '@/components/dashboard/FeedbackView';
 import StudentPerformance from '@/components/dashboard/StudentPerformance';
+import UnitsManage from '@/components/dashboard/UnitsManage';
+import CreateCodingProblem from '@/components/coding/CreateCodingProblem';
+import GradeSubmissions from '@/components/coding/GradeSubmissions';
 import type { Profile } from '@/types/types';
 
 export default function TeacherDashboard() {
@@ -65,8 +67,12 @@ export default function TeacherDashboard() {
         </Card>
 
         {/* Main Content */}
-        <Tabs defaultValue="materials" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-4 xl:grid-cols-8">
+        <Tabs defaultValue="units" className="space-y-4">
+          <TabsList className="grid w-full grid-cols-3 xl:grid-cols-9 gap-1">
+            <TabsTrigger value="units">
+              <Layers className="w-4 h-4 mr-2" />
+              <span className="hidden xl:inline">Units</span>
+            </TabsTrigger>
             <TabsTrigger value="materials">
               <BookOpen className="w-4 h-4 mr-2" />
               <span className="hidden xl:inline">Materials</span>
@@ -101,6 +107,10 @@ export default function TeacherDashboard() {
             </TabsTrigger>
           </TabsList>
 
+          <TabsContent value="units">
+            <UnitsManage />
+          </TabsContent>
+
           <TabsContent value="materials">
             <StudyMaterialsManage />
           </TabsContent>
@@ -114,7 +124,10 @@ export default function TeacherDashboard() {
           </TabsContent>
 
           <TabsContent value="coding">
-            <CodingProblemsManage />
+            <div className="space-y-6">
+              <CreateCodingProblem />
+              <GradeSubmissions />
+            </div>
           </TabsContent>
 
           <TabsContent value="performance">

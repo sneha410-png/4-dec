@@ -2,21 +2,23 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/db/supabase';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { BookOpen, FileText, Brain, Code, Bell, MessageSquare, TrendingUp } from 'lucide-react';
+import { BookOpen, FileText, Brain, Code, Bell, MessageSquare, TrendingUp, Layers } from 'lucide-react';
 import { useAuth } from 'miaoda-auth-react';
 import StudyMaterialsView from '@/components/dashboard/StudyMaterialsView';
 import AssignmentsView from '@/components/dashboard/AssignmentsView';
 import QuizzesView from '@/components/dashboard/QuizzesView';
-import CodingProblemsView from '@/components/dashboard/CodingProblemsView';
 import AnnouncementsView from '@/components/dashboard/AnnouncementsView';
 import MessagesView from '@/components/dashboard/MessagesView';
 import PerformanceView from '@/components/dashboard/PerformanceView';
+import UnitSelection from '@/components/dashboard/UnitSelection';
+import StudentCodingProblems from '@/components/coding/StudentCodingProblems';
 import type { Profile } from '@/types/types';
 
 export default function StudentDashboard() {
   const { user } = useAuth();
   const [profile, setProfile] = useState<Profile | null>(null);
   const [loading, setLoading] = useState(true);
+  const [selectedUnitId, setSelectedUnitId] = useState<string | null>(null);
 
   useEffect(() => {
     const fetchProfile = async () => {
@@ -64,8 +66,12 @@ export default function StudentDashboard() {
         </Card>
 
         {/* Main Content */}
-        <Tabs defaultValue="materials" className="space-y-4">
-          <TabsList className="grid w-full grid-cols-4 xl:grid-cols-7">
+        <Tabs defaultValue="units" className="space-y-4">
+          <TabsList className="grid w-full grid-cols-4 xl:grid-cols-8 gap-1">
+            <TabsTrigger value="units">
+              <Layers className="w-4 h-4 mr-2" />
+              <span className="hidden xl:inline">My Units</span>
+            </TabsTrigger>
             <TabsTrigger value="materials">
               <BookOpen className="w-4 h-4 mr-2" />
               <span className="hidden xl:inline">Materials</span>
@@ -96,6 +102,13 @@ export default function StudentDashboard() {
             </TabsTrigger>
           </TabsList>
 
+          <TabsContent value="units">
+            <UnitSelection 
+              onUnitSelect={setSelectedUnitId}
+              selectedUnitId={selectedUnitId}
+            />
+          </TabsContent>
+
           <TabsContent value="materials">
             <StudyMaterialsView />
           </TabsContent>
@@ -109,7 +122,7 @@ export default function StudentDashboard() {
           </TabsContent>
 
           <TabsContent value="coding">
-            <CodingProblemsView />
+            <StudentCodingProblems unitId={selectedUnitId} />
           </TabsContent>
 
           <TabsContent value="performance">
