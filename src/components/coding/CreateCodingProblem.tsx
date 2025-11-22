@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -6,10 +6,10 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useAuth } from 'miaoda-auth-react';
+import { useUnit } from '@/contexts/UnitContext';
 import { useToast } from '@/hooks/use-toast';
 import { supabase } from '@/db/supabase';
 import { Plus, Trash2, Code } from 'lucide-react';
-import type { Unit } from '@/types/types';
 
 interface TestCase {
   input: string;
@@ -18,30 +18,12 @@ interface TestCase {
 
 export default function CreateCodingProblem() {
   const { user } = useAuth();
+  const { language, unit } = useUnit();
   const { toast } = useToast();
-  const [units, setUnits] = useState<Unit[]>([]);
   const [submitting, setSubmitting] = useState(false);
   const [testCases, setTestCases] = useState<TestCase[]>([
     { input: '', output: '' }
   ]);
-  const [solutionLanguage, setSolutionLanguage] = useState<'javascript' | 'python' | 'cpp' | 'java' | 'kotlin' | 'csharp'>('javascript');
-  const [solution, setSolution] = useState('');
-
-  useEffect(() => {
-    fetchUnits();
-  }, [user]);
-
-  const fetchUnits = async () => {
-    if (!user) return;
-
-    const { data } = await supabase
-      .from('units')
-      .select('*')
-      .eq('teacher_id', user.id)
-      .order('name', { ascending: true });
-
-    setUnits(Array.isArray(data) ? data : []);
-  };
 
   const addTestCase = () => {
     setTestCases([...testCases, { input: '', output: '' }]);
@@ -83,26 +65,29 @@ export default function CreateCodingProblem() {
 
     setSubmitting(true);
 
-    const unitId = formData.get('unit_id') as string;
     const title = formData.get('title') as string;
     const description = formData.get('description') as string;
-    const input = formData.get('input') as string;
-    const output = formData.get('output') as string;
+    const inputFormat = formData.get('input') as string;
+    const outputFormat = formData.get('output') as string;
+    const expectedOutput = formData.get('expected_output') as string;
+    const allowedLanguage = formData.get('allowed_language') as string;
 
     const problemData = {
       created_by: user.id,
-      unit_id: unitId === 'none' ? null : unitId,
+      language_category: language,
+      unit: unit,
       title,
       description,
       difficulty: 'medium',
-      input_format: input,
-      output_format: output,
+      input_format: inputFormat,
+      output_format: outputFormat,
+      expected_output: expectedOutput,
       constraints: '',
       sample_input: validTestCases[0].input,
       sample_output: validTestCases[0].output,
       test_cases: validTestCases,
-      solution: solution.trim() || null,
-      solution_language: solution.trim() ? solutionLanguage : null
+      solution: null,
+      solution_language: allowedLanguage
     };
 
     const { error } = await supabase
@@ -122,7 +107,6 @@ export default function CreateCodingProblem() {
       });
       (e.target as HTMLFormElement).reset();
       setTestCases([{ input: '', output: '' }]);
-      setSolution('');
     }
 
     setSubmitting(false);
@@ -133,10 +117,10 @@ export default function CreateCodingProblem() {
       <CardHeader>
         <CardTitle className="flex items-center gap-2">
           <Code className="w-5 h-5" />
-          Create Coding Problem
+          Create Coding Problem - {language} Unit {unit}
         </CardTitle>
         <CardDescription>
-          Create a LeetCode-style coding problem with test cases for students
+          Create a coding problem with automatic marking based on expected output
         </CardDescription>
       </CardHeader>
       <CardContent>
@@ -146,26 +130,9 @@ export default function CreateCodingProblem() {
             <Input
               id="title"
               name="title"
-              placeholder="e.g., Two Sum"
+              placeholder="e.g., Sum of Two Numbers"
               required
             />
-          </div>
-
-          <div>
-            <Label htmlFor="unit_id">Unit/Subject</Label>
-            <Select name="unit_id" defaultValue="none">
-              <SelectTrigger>
-                <SelectValue />
-              </SelectTrigger>
-              <SelectContent>
-                <SelectItem value="none">No Unit (General)</SelectItem>
-                {units.map((unit) => (
-                  <SelectItem key={unit.id} value={unit.id}>
-                    {unit.name} ({unit.code})
-                  </SelectItem>
-                ))}
-              </SelectContent>
-            </Select>
           </div>
 
           <div>
@@ -177,6 +144,19 @@ export default function CreateCodingProblem() {
               rows={4}
               required
             />
+          </div>
+
+          <div>
+            <Label htmlFor="allowed_language">Allowed Programming Language *</Label>
+            <Select name="allowed_language" defaultValue="c">
+              <SelectTrigger>
+                <SelectValue />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="c">C</SelectItem>
+                <SelectItem value="cpp">C++</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
 
           <div className="grid xl:grid-cols-2 gap-4">
@@ -201,47 +181,24 @@ export default function CreateCodingProblem() {
             </div>
           </div>
 
-          <div className="space-y-4 border-t pt-4">
-            <div>
-              <Label className="text-base font-semibold">Reference Solution (Optional)</Label>
-              <p className="text-sm text-muted-foreground mb-3">
-                Provide a reference solution to help with automated grading and feedback
-              </p>
-            </div>
-
-            <div>
-              <Label htmlFor="solution_language">Solution Language</Label>
-              <Select value={solutionLanguage} onValueChange={(val) => setSolutionLanguage(val as any)}>
-                <SelectTrigger>
-                  <SelectValue />
-                </SelectTrigger>
-                <SelectContent>
-                  <SelectItem value="javascript">JavaScript</SelectItem>
-                  <SelectItem value="python">Python</SelectItem>
-                  <SelectItem value="cpp">C++</SelectItem>
-                  <SelectItem value="java">Java</SelectItem>
-                  <SelectItem value="kotlin">Kotlin</SelectItem>
-                  <SelectItem value="csharp">C#</SelectItem>
-                </SelectContent>
-              </Select>
-            </div>
-
-            <div>
-              <Label htmlFor="solution">Solution Code</Label>
-              <Textarea
-                id="solution"
-                value={solution}
-                onChange={(e) => setSolution(e.target.value)}
-                placeholder="Write your reference solution here..."
-                className="font-mono text-sm"
-                rows={10}
-              />
-            </div>
+          <div>
+            <Label htmlFor="expected_output">Expected Output (for automatic marking) *</Label>
+            <Textarea
+              id="expected_output"
+              name="expected_output"
+              placeholder="Enter the exact expected output that student's code should produce..."
+              rows={4}
+              required
+              className="font-mono"
+            />
+            <p className="text-sm text-muted-foreground mt-1">
+              Student submissions will be automatically marked by comparing their output with this expected output
+            </p>
           </div>
 
           <div className="space-y-4">
             <div className="flex items-center justify-between">
-              <Label>Test Cases *</Label>
+              <Label>Sample Test Cases *</Label>
               <Button type="button" variant="outline" size="sm" onClick={addTestCase}>
                 <Plus className="w-4 h-4 mr-2" />
                 Add Test Case
@@ -253,21 +210,23 @@ export default function CreateCodingProblem() {
                 <div className="flex items-start gap-4">
                   <div className="flex-1 space-y-3">
                     <div>
-                      <Label>Test Case {index + 1} - Input</Label>
+                      <Label>Test Case {index + 1} - Sample Input</Label>
                       <Textarea
                         value={testCase.input}
                         onChange={(e) => updateTestCase(index, 'input', e.target.value)}
-                        placeholder="Input for this test case..."
+                        placeholder="Sample input for this test case..."
                         rows={2}
+                        className="font-mono"
                       />
                     </div>
                     <div>
-                      <Label>Test Case {index + 1} - Expected Output</Label>
+                      <Label>Test Case {index + 1} - Sample Output</Label>
                       <Textarea
                         value={testCase.output}
                         onChange={(e) => updateTestCase(index, 'output', e.target.value)}
-                        placeholder="Expected output..."
+                        placeholder="Sample output for this test case..."
                         rows={2}
+                        className="font-mono"
                       />
                     </div>
                   </div>
@@ -276,6 +235,7 @@ export default function CreateCodingProblem() {
                     variant="ghost"
                     size="icon"
                     onClick={() => removeTestCase(index)}
+                    className="mt-6"
                   >
                     <Trash2 className="w-4 h-4 text-destructive" />
                   </Button>
@@ -285,7 +245,7 @@ export default function CreateCodingProblem() {
           </div>
 
           <Button type="submit" disabled={submitting} className="w-full">
-            {submitting ? 'Creating...' : 'Create Problem'}
+            {submitting ? 'Creating...' : 'Create Coding Problem'}
           </Button>
         </form>
       </CardContent>

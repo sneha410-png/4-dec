@@ -62,12 +62,11 @@ export default function Home() {
           <div className="grid xl:grid-cols-2 gap-12 items-center">
             <div className="space-y-6">
               <h1 className="text-4xl xl:text-6xl font-bold leading-tight">
-                Study. Practice. Grow —{' '}
-                <span className="gradient-text">All in One Place</span>
+                FUSION —{' '}
+                <span className="gradient-text">Faculty Student Interactive Online Network</span>
               </h1>
               <p className="text-lg xl:text-xl text-muted-foreground">
-                Fusion brings together study materials, assignments, quizzes, and coding practice 
-                into a unified platform designed for modern learning.
+                A Teaching-Learning Assessment Platform for Programming Languages
               </p>
               <div className="flex flex-col xl:flex-row gap-4">
                 <Button size="lg" onClick={() => navigate('/dashboard')}>

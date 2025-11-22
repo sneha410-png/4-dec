@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/db/supabase';
+import { useUnit } from '@/contexts/UnitContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -13,12 +14,9 @@ interface ProblemWithSubmission extends CodingProblem {
   submission?: CodingSubmission;
 }
 
-interface StudentCodingProblemsProps {
-  unitId?: string | null;
-}
-
-export default function StudentCodingProblems({ unitId }: StudentCodingProblemsProps) {
+export default function StudentCodingProblems() {
   const { user } = useAuth();
+  const { language, unit } = useUnit();
   const [problems, setProblems] = useState<ProblemWithSubmission[]>([]);
   const [loading, setLoading] = useState(true);
   const [selectedProblem, setSelectedProblem] = useState<CodingProblem | null>(null);
@@ -26,21 +24,17 @@ export default function StudentCodingProblems({ unitId }: StudentCodingProblemsP
 
   useEffect(() => {
     fetchProblems();
-  }, [user, unitId]);
+  }, [user, language, unit]);
 
   const fetchProblems = async () => {
     if (!user) return;
 
-    let query = supabase
+    const { data: problemsData } = await supabase
       .from('coding_problems')
       .select('*')
+      .eq('language', language)
+      .eq('unit', unit)
       .order('created_at', { ascending: false });
-
-    if (unitId) {
-      query = query.eq('unit_id', unitId);
-    }
-
-    const { data: problemsData } = await query;
 
     const { data: submissionsData } = await supabase
       .from('coding_submissions')
@@ -115,16 +109,14 @@ export default function StudentCodingProblems({ unitId }: StudentCodingProblemsP
                   </div>
                   {problem.submission && (
                     <div className="flex flex-col items-end gap-1">
-                      {problem.submission.status === 'passed' ? (
+                      {problem.submission.status === 'accepted' ? (
                         <CheckCircle2 className="w-6 h-6 text-green-500" />
                       ) : (
                         <Clock className="w-6 h-6 text-yellow" />
                       )}
-                      {problem.submission.marks !== null && (
-                        <Badge variant="secondary" className="text-xs">
-                          {problem.submission.marks}/{problem.submission.max_marks}
-                        </Badge>
-                      )}
+                      <Badge variant="secondary" className="text-xs">
+                        {problem.submission.auto_marks}/100
+                      </Badge>
                     </div>
                   )}
                 </div>
@@ -138,25 +130,17 @@ export default function StudentCodingProblems({ unitId }: StudentCodingProblemsP
                   <div className="p-3 bg-muted rounded-lg space-y-2">
                     <div className="flex items-center justify-between text-sm">
                       <span className="font-medium">Your Status:</span>
-                      <Badge variant={problem.submission.status === 'passed' ? 'default' : 'secondary'}>
+                      <Badge variant={problem.submission.status === 'accepted' ? 'default' : 'secondary'}>
                         {problem.submission.status}
                       </Badge>
                     </div>
-                    {problem.submission.marks !== null && (
-                      <div className="flex items-center justify-between text-sm">
-                        <span className="font-medium">Score:</span>
-                        <span className="font-bold text-primary">
-                          {problem.submission.marks}/{problem.submission.max_marks}
-                        </span>
-                      </div>
-                    )}
-                    {problem.submission.feedback && (
-                      <div className="text-sm">
-                        <span className="font-medium">Teacher Feedback:</span>
-                        <p className="text-muted-foreground mt-1">{problem.submission.feedback}</p>
-                      </div>
-                    )}
-                    {problem.submission.status === 'passed' && problem.submission.marks === problem.submission.max_marks && (
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="font-medium">Score:</span>
+                      <span className="font-bold text-primary">
+                        {problem.submission.auto_marks}/100
+                      </span>
+                    </div>
+                    {problem.submission.status === 'accepted' && problem.submission.auto_marks === 100 && (
                       <div className="flex items-center gap-2 text-green-600 dark:text-green-400 text-sm font-medium">
                         <Trophy className="w-4 h-4" />
                         Perfect Score! 🎉

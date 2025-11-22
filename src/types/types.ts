@@ -101,6 +101,7 @@ export interface CodingProblem {
   description: string;
   input_format: string;
   output_format: string;
+  expected_output: string | null;
   constraints: string | null;
   sample_input: string;
   sample_output: string;
@@ -108,8 +109,10 @@ export interface CodingProblem {
   difficulty: 'easy' | 'medium' | 'hard';
   created_by: string;
   unit_id: string | null;
+  language: string;
+  unit: number;
   solution: string | null;
-  solution_language: 'javascript' | 'python' | 'cpp' | 'java' | 'kotlin' | 'csharp' | null;
+  solution_language: 'c' | 'cpp' | null;
   created_at: string;
 }
 
@@ -118,13 +121,10 @@ export interface CodingSubmission {
   problem_id: string;
   student_id: string;
   code: string;
-  language: 'javascript' | 'python' | 'cpp' | 'java' | 'kotlin' | 'csharp';
-  status: 'pending' | 'passed' | 'failed';
-  test_results: Array<{ passed: boolean; input: string; expected: string; actual: string }> | null;
-  marks: number | null;
-  max_marks: number;
-  feedback: string | null;
-  graded_at: string | null;
+  language: 'c' | 'cpp';
+  actual_output: string | null;
+  auto_marks: number;
+  status: 'pending' | 'accepted' | 'wrong_answer' | 'error';
   submitted_at: string;
 }
 
