@@ -64,8 +64,6 @@ export default function CodingProblemsManage() {
     const { data } = await supabase
       .from('coding_problems')
       .select('*')
-      .eq('language', language)
-      .eq('unit', unit)
       .order('created_at', { ascending: false });
 
     setProblems(Array.isArray(data) ? data : []);

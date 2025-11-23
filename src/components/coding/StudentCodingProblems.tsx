@@ -1,6 +1,5 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/db/supabase';
-import { useUnit } from '@/contexts/UnitContext';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Badge } from '@/components/ui/badge';
@@ -20,7 +19,6 @@ type SortOption = 'newest' | 'oldest' | 'title' | 'difficulty';
 
 export default function StudentCodingProblems() {
   const { user } = useAuth();
-  const { language, unit } = useUnit();
   const [problems, setProblems] = useState<ProblemWithSubmission[]>([]);
   const [sortedProblems, setSortedProblems] = useState<ProblemWithSubmission[]>([]);
   const [loading, setLoading] = useState(true);
@@ -39,8 +37,7 @@ export default function StudentCodingProblems() {
         {
           event: '*',
           schema: 'public',
-          table: 'coding_problems',
-          filter: `language=eq.${language},unit=eq.${unit}`
+          table: 'coding_problems'
         },
         () => {
           fetchProblems();
@@ -69,7 +66,7 @@ export default function StudentCodingProblems() {
       supabase.removeChannel(problemsChannel);
       supabase.removeChannel(submissionsChannel);
     };
-  }, [user, language, unit]);
+  }, [user]);
 
   useEffect(() => {
     sortProblems();
@@ -81,8 +78,6 @@ export default function StudentCodingProblems() {
     const { data: problemsData } = await supabase
       .from('coding_problems')
       .select('*')
-      .eq('language', language)
-      .eq('unit', unit)
       .order('created_at', { ascending: false });
 
     const { data: submissionsData } = await supabase
