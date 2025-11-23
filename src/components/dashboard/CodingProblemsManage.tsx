@@ -98,6 +98,8 @@ export default function CodingProblemsManage() {
     const sampleInput = formData.get('sampleInput') as string;
     const sampleOutput = formData.get('sampleOutput') as string;
     const difficulty = formData.get('difficulty') as string;
+    const solution = formData.get('solution') as string;
+    const solutionLanguage = formData.get('solutionLanguage') as string;
 
     const { error } = await supabase.from('coding_problems').insert({
       title,
@@ -109,6 +111,8 @@ export default function CodingProblemsManage() {
       sample_output: sampleOutput,
       test_cases: [],
       difficulty,
+      solution: solution || null,
+      solution_language: solutionLanguage || null,
       created_by: user.id
     });
 
@@ -217,6 +221,46 @@ export default function CodingProblemsManage() {
                   </SelectContent>
                 </Select>
               </div>
+              
+              <div className="space-y-4 p-4 border rounded-lg bg-muted/50">
+                <div className="space-y-2">
+                  <Label className="text-base font-semibold">Reference Solution (Required)</Label>
+                  <p className="text-sm text-muted-foreground">
+                    Provide your complete solution code. This will be used to generate expected output for checking student submissions.
+                  </p>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="solutionLanguage">Solution Language</Label>
+                  <Select name="solutionLanguage" required disabled={creating}>
+                    <SelectTrigger>
+                      <SelectValue placeholder="Select language" />
+                    </SelectTrigger>
+                    <SelectContent>
+                      <SelectItem value="javascript">JavaScript</SelectItem>
+                      <SelectItem value="python">Python</SelectItem>
+                      <SelectItem value="cpp">C++</SelectItem>
+                    </SelectContent>
+                  </Select>
+                </div>
+                
+                <div className="space-y-2">
+                  <Label htmlFor="solution">Solution Code</Label>
+                  <Textarea 
+                    id="solution" 
+                    name="solution" 
+                    rows={10} 
+                    required 
+                    disabled={creating}
+                    placeholder="Enter your complete solution code here..."
+                    className="font-mono text-sm"
+                  />
+                  <p className="text-xs text-muted-foreground">
+                    This code will be executed with test inputs to generate expected outputs for validation.
+                  </p>
+                </div>
+              </div>
+              
               <Button type="submit" className="w-full" disabled={creating}>
                 {creating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 Create Problem
@@ -241,8 +285,21 @@ export default function CodingProblemsManage() {
                 <CardDescription className="line-clamp-2">{problem.description}</CardDescription>
               </CardHeader>
               <CardContent className="space-y-3">
-                <div className="text-sm">
-                  <span className="font-semibold">Difficulty:</span> {problem.difficulty}
+                <div className="text-sm space-y-1">
+                  <div>
+                    <span className="font-semibold">Difficulty:</span> {problem.difficulty}
+                  </div>
+                  {problem.solution && (
+                    <div className="flex items-center gap-2">
+                      <span className="font-semibold">Solution:</span>
+                      <span className="text-xs bg-primary/10 text-primary px-2 py-1 rounded">
+                        {problem.solution_language?.toUpperCase() || 'N/A'}
+                      </span>
+                      <span className="text-xs text-muted-foreground">
+                        ({problem.solution.split('\n').length} lines)
+                      </span>
+                    </div>
+                  )}
                 </div>
                 <Button
                   size="sm"
