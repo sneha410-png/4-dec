@@ -131,6 +131,16 @@ export default function CodeEditor({ problem, onSubmitSuccess }: CodeEditorProps
       return;
     }
 
+    // Check if output is required
+    if (problem.expected_output && !output.trim()) {
+      toast({
+        title: 'Error',
+        description: 'Please provide the output of your code',
+        variant: 'destructive'
+      });
+      return;
+    }
+
     // Enforce language matching
     if (language !== problem.solution_language) {
       toast({
@@ -145,6 +155,49 @@ export default function CodeEditor({ problem, onSubmitSuccess }: CodeEditorProps
 
     // Calculate code similarity
     const similarityResult = calculateCodeSimilarity(code, problem.solution);
+    
+    // Check output if expected output is provided
+    let outputMatches = true;
+    if (problem.expected_output) {
+      const expectedOutput = problem.expected_output.trim();
+      const actualOutput = output.trim();
+      outputMatches = expectedOutput === actualOutput;
+    }
+
+    // Determine final marks and status
+    let finalMarks = 0;
+    let status: 'accepted' | 'wrong_answer' | 'error' = 'wrong_answer';
+    
+    if (similarityResult.similarity === 0) {
+      // Code is completely wrong - 0 marks
+      finalMarks = 0;
+      status = 'wrong_answer';
+    } else if (problem.expected_output) {
+      // Both code similarity and output matter
+      if (outputMatches && similarityResult.similarity >= 70) {
+        // Perfect: good code + correct output
+        finalMarks = similarityResult.marks;
+        status = 'accepted';
+      } else if (outputMatches) {
+        // Output correct but code similarity low
+        // Give partial credit: 50% of similarity marks + 30% bonus for correct output
+        finalMarks = Math.round(similarityResult.marks * 0.5 + 30);
+        status = 'accepted';
+      } else if (similarityResult.similarity >= 70) {
+        // Code good but output wrong
+        // Give 70% of similarity marks
+        finalMarks = Math.round(similarityResult.marks * 0.7);
+        status = 'wrong_answer';
+      } else {
+        // Both code and output have issues
+        finalMarks = similarityResult.marks;
+        status = 'wrong_answer';
+      }
+    } else {
+      // Only code similarity matters (no expected output)
+      finalMarks = similarityResult.marks;
+      status = similarityResult.similarity >= 70 ? 'accepted' : 'wrong_answer';
+    }
 
     const submissionData = {
       problem_id: problem.id,
@@ -152,8 +205,8 @@ export default function CodeEditor({ problem, onSubmitSuccess }: CodeEditorProps
       code,
       language,
       actual_output: output.trim() || null,
-      auto_marks: similarityResult.marks,
-      status: similarityResult.similarity >= 70 ? 'accepted' : 'wrong_answer',
+      auto_marks: finalMarks,
+      status,
       similarity_percentage: similarityResult.similarity,
       matched_lines: similarityResult.matchedLines,
       total_reference_lines: similarityResult.totalLines
@@ -171,22 +224,37 @@ export default function CodeEditor({ problem, onSubmitSuccess }: CodeEditorProps
       });
     } else {
       setSubmissionResult({
-        passed: similarityResult.similarity >= 70,
-        marks: similarityResult.marks,
+        passed: status === 'accepted',
+        marks: finalMarks,
         maxMarks: 100,
         matchedLines: similarityResult.matchedLines,
         totalLines: similarityResult.totalLines,
         similarity: similarityResult.similarity
       });
       
-      const message = similarityResult.similarity >= 70
-        ? `Excellent! Your code matches ${similarityResult.similarity}% with the reference solution.`
-        : `Your code matches ${similarityResult.similarity}% with the reference solution. Try to improve it!`;
+      let message = '';
+      if (similarityResult.similarity === 0) {
+        message = 'Your code does not match the reference solution at all. Please review and try again.';
+      } else if (problem.expected_output) {
+        if (outputMatches && similarityResult.similarity >= 70) {
+          message = `Perfect! Your code matches ${similarityResult.similarity}% and output is correct.`;
+        } else if (outputMatches) {
+          message = `Output is correct but code similarity is ${similarityResult.similarity}%. Try to match the reference code better.`;
+        } else if (similarityResult.similarity >= 70) {
+          message = `Code matches ${similarityResult.similarity}% but output is incorrect. Check your logic.`;
+        } else {
+          message = `Code similarity: ${similarityResult.similarity}%, Output: incorrect. Both need improvement.`;
+        }
+      } else {
+        message = similarityResult.similarity >= 70
+          ? `Excellent! Your code matches ${similarityResult.similarity}% with the reference solution.`
+          : `Your code matches ${similarityResult.similarity}% with the reference solution. Try to improve it!`;
+      }
 
       toast({
-        title: similarityResult.similarity >= 70 ? 'Success!' : 'Submitted',
+        title: status === 'accepted' ? 'Success!' : 'Submitted',
         description: message,
-        variant: similarityResult.similarity >= 70 ? 'default' : 'destructive'
+        variant: status === 'accepted' ? 'default' : 'destructive'
       });
       
       if (onSubmitSuccess) {

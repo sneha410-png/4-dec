@@ -362,37 +362,52 @@ export default function CodingSubmissionsView() {
                         <TableHead>Language</TableHead>
                         <TableHead>Status</TableHead>
                         <TableHead>Score</TableHead>
-                        <TableHead>Similarity</TableHead>
+                        <TableHead>Code Similarity</TableHead>
+                        <TableHead>Output</TableHead>
                         <TableHead>Submitted</TableHead>
                         <TableHead>Actions</TableHead>
                       </TableRow>
                     </TableHeader>
                     <TableBody>
-                      {problemSubs.map((sub) => (
-                        <TableRow key={sub.id}>
-                          <TableCell className="font-medium">
-                            {sub.profile?.full_name || sub.profile?.username || 'Unknown'}
-                          </TableCell>
-                          <TableCell>
-                            <Badge variant="outline">{sub.language || 'N/A'}</Badge>
-                          </TableCell>
-                          <TableCell>{getStatusBadge(sub.status || 'pending')}</TableCell>
-                          <TableCell>
-                            <span className="font-bold">{sub.auto_marks || 0}/100</span>
-                          </TableCell>
-                          <TableCell>
-                            <div className="flex items-center gap-2">
-                              <span className="text-sm font-medium">
-                                {sub.similarity_percentage || 0}%
-                              </span>
-                              <span className="text-xs text-muted-foreground">
-                                ({sub.matched_lines || 0}/{sub.total_reference_lines || 0})
-                              </span>
-                            </div>
-                          </TableCell>
-                          <TableCell className="text-sm text-muted-foreground">
-                            {new Date(sub.submitted_at).toLocaleString()}
-                          </TableCell>
+                      {problemSubs.map((sub) => {
+                        const outputMatches = sub.problem?.expected_output 
+                          ? sub.actual_output?.trim() === sub.problem.expected_output?.trim()
+                          : null;
+                        
+                        return (
+                          <TableRow key={sub.id}>
+                            <TableCell className="font-medium">
+                              {sub.profile?.full_name || sub.profile?.username || 'Unknown'}
+                            </TableCell>
+                            <TableCell>
+                              <Badge variant="outline">{sub.language || 'N/A'}</Badge>
+                            </TableCell>
+                            <TableCell>{getStatusBadge(sub.status || 'pending')}</TableCell>
+                            <TableCell>
+                              <span className="font-bold">{sub.auto_marks || 0}/100</span>
+                            </TableCell>
+                            <TableCell>
+                              <div className="flex items-center gap-2">
+                                <span className="text-sm font-medium">
+                                  {sub.similarity_percentage || 0}%
+                                </span>
+                                <span className="text-xs text-muted-foreground">
+                                  ({sub.matched_lines || 0}/{sub.total_reference_lines || 0})
+                                </span>
+                              </div>
+                            </TableCell>
+                            <TableCell>
+                              {outputMatches === null ? (
+                                <span className="text-xs text-muted-foreground">N/A</span>
+                              ) : outputMatches ? (
+                                <Badge variant="default" className="bg-green-500">✓ Match</Badge>
+                              ) : (
+                                <Badge variant="destructive">✗ Wrong</Badge>
+                              )}
+                            </TableCell>
+                            <TableCell className="text-sm text-muted-foreground">
+                              {new Date(sub.submitted_at).toLocaleString()}
+                            </TableCell>
                           <TableCell>
                             <Dialog>
                               <DialogTrigger asChild>
@@ -473,9 +488,39 @@ export default function CodingSubmissionsView() {
                                         {selectedSubmission.code}
                                       </pre>
                                     </div>
-                                    {selectedSubmission.actual_output && (
+                                    
+                                    {/* Expected Output vs Actual Output Comparison */}
+                                    {selectedSubmission.problem?.expected_output && (
+                                      <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                          <p className="text-sm font-medium mb-2 text-green-600">Expected Output</p>
+                                          <pre className="bg-green-50 dark:bg-green-950 border border-green-200 dark:border-green-800 p-4 rounded-lg overflow-x-auto text-sm">
+                                            {selectedSubmission.problem.expected_output}
+                                          </pre>
+                                        </div>
+                                        <div>
+                                          <p className="text-sm font-medium mb-2 flex items-center gap-2">
+                                            Student Output
+                                            {selectedSubmission.actual_output?.trim() === selectedSubmission.problem.expected_output?.trim() ? (
+                                              <span className="text-xs bg-green-100 text-green-700 px-2 py-1 rounded">✓ Match</span>
+                                            ) : (
+                                              <span className="text-xs bg-red-100 text-red-700 px-2 py-1 rounded">✗ Mismatch</span>
+                                            )}
+                                          </p>
+                                          <pre className={`p-4 rounded-lg overflow-x-auto text-sm border ${
+                                            selectedSubmission.actual_output?.trim() === selectedSubmission.problem.expected_output?.trim()
+                                              ? 'bg-green-50 dark:bg-green-950 border-green-200 dark:border-green-800'
+                                              : 'bg-red-50 dark:bg-red-950 border-red-200 dark:border-red-800'
+                                          }`}>
+                                            {selectedSubmission.actual_output || 'No output provided'}
+                                          </pre>
+                                        </div>
+                                      </div>
+                                    )}
+                                    
+                                    {!selectedSubmission.problem?.expected_output && selectedSubmission.actual_output && (
                                       <div>
-                                        <p className="text-sm font-medium mb-2">Output</p>
+                                        <p className="text-sm font-medium mb-2">Student Output</p>
                                         <pre className="bg-muted p-4 rounded-lg overflow-x-auto text-sm">
                                           {selectedSubmission.actual_output}
                                         </pre>
@@ -495,7 +540,8 @@ export default function CodingSubmissionsView() {
                             </Dialog>
                           </TableCell>
                         </TableRow>
-                      ))}
+                      );
+                      })}
                     </TableBody>
                   </Table>
                 )}
