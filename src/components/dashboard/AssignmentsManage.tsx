@@ -10,6 +10,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Plus, Trash2, Loader2, Eye } from 'lucide-react';
 import { useAuth } from 'miaoda-auth-react';
 import { useToast } from '@/hooks/use-toast';
+import { useUnit } from '@/contexts/UnitContext';
 import type { Assignment, Submission, Profile } from '@/types/types';
 
 interface SubmissionWithProfile extends Submission {
@@ -19,6 +20,7 @@ interface SubmissionWithProfile extends Submission {
 export default function AssignmentsManage() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { language, unit } = useUnit();
   const [assignments, setAssignments] = useState<Assignment[]>([]);
   const [submissions, setSubmissions] = useState<SubmissionWithProfile[]>([]);
   const [loading, setLoading] = useState(true);
@@ -27,9 +29,11 @@ export default function AssignmentsManage() {
   const [selectedAssignment, setSelectedAssignment] = useState<Assignment | null>(null);
   const [gradingDialogOpen, setGradingDialogOpen] = useState(false);
   const [selectedSubmission, setSelectedSubmission] = useState<SubmissionWithProfile | null>(null);
+  const [teacherProfile, setTeacherProfile] = useState<Profile | null>(null);
 
   useEffect(() => {
     fetchAssignments();
+    fetchTeacherProfile();
 
     // Subscribe to real-time changes
     const channel = supabase
@@ -52,6 +56,18 @@ export default function AssignmentsManage() {
     };
   }, []);
 
+  const fetchTeacherProfile = async () => {
+    if (!user) return;
+
+    const { data } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    setTeacherProfile(data);
+  };
+
   const fetchAssignments = async () => {
     const { data } = await supabase
       .from('assignments')
@@ -60,6 +76,20 @@ export default function AssignmentsManage() {
 
     setAssignments(Array.isArray(data) ? data : []);
     setLoading(false);
+  };
+
+  const createAnnouncement = async (contentType: string, title: string, language: string, unit: number) => {
+    if (!user || !teacherProfile) return;
+
+    const teacherName = teacherProfile.full_name || teacherProfile.username || 'A teacher';
+    const message = `📝 New ${contentType} posted by ${teacherName}: "${title}" for ${language} - Unit ${unit}`;
+
+    await supabase.from('announcements').insert({
+      title: `New ${contentType} Available`,
+      content: message,
+      posted_by: user.id,
+      recipient_type: 'students'
+    });
   };
 
   const fetchSubmissions = async (assignmentId: string) => {
@@ -101,6 +131,10 @@ export default function AssignmentsManage() {
         title: 'Success',
         description: 'Assignment created successfully'
       });
+      
+      // Create announcement for students
+      await createAnnouncement('Assignment', title, language, unit);
+      
       setDialogOpen(false);
       fetchAssignments();
       (e.target as HTMLFormElement).reset();

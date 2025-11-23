@@ -10,18 +10,22 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Plus, Trash2, Loader2 } from 'lucide-react';
 import { useAuth } from 'miaoda-auth-react';
 import { useToast } from '@/hooks/use-toast';
-import type { CodingProblem } from '@/types/types';
+import { useUnit } from '@/contexts/UnitContext';
+import type { CodingProblem, Profile } from '@/types/types';
 
 export default function CodingProblemsManage() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { language, unit } = useUnit();
   const [problems, setProblems] = useState<CodingProblem[]>([]);
   const [loading, setLoading] = useState(true);
   const [creating, setCreating] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
+  const [teacherProfile, setTeacherProfile] = useState<Profile | null>(null);
 
   useEffect(() => {
     fetchProblems();
+    fetchTeacherProfile();
 
     // Subscribe to real-time changes
     const channel = supabase
@@ -44,6 +48,18 @@ export default function CodingProblemsManage() {
     };
   }, []);
 
+  const fetchTeacherProfile = async () => {
+    if (!user) return;
+
+    const { data } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    setTeacherProfile(data);
+  };
+
   const fetchProblems = async () => {
     const { data } = await supabase
       .from('coding_problems')
@@ -52,6 +68,20 @@ export default function CodingProblemsManage() {
 
     setProblems(Array.isArray(data) ? data : []);
     setLoading(false);
+  };
+
+  const createAnnouncement = async (contentType: string, title: string, language: string, unit: number) => {
+    if (!user || !teacherProfile) return;
+
+    const teacherName = teacherProfile.full_name || teacherProfile.username || 'A teacher';
+    const message = `💻 New ${contentType} posted by ${teacherName}: "${title}" for ${language} - Unit ${unit}`;
+
+    await supabase.from('announcements').insert({
+      title: `New ${contentType} Available`,
+      content: message,
+      posted_by: user.id,
+      recipient_type: 'students'
+    });
   };
 
   const handleCreate = async (e: React.FormEvent<HTMLFormElement>) => {
@@ -93,6 +123,10 @@ export default function CodingProblemsManage() {
         title: 'Success',
         description: 'Coding problem created successfully'
       });
+      
+      // Create announcement for students
+      await createAnnouncement('Coding Problem', title, language, unit);
+      
       setDialogOpen(false);
       fetchProblems();
       (e.target as HTMLFormElement).reset();

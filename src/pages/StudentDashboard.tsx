@@ -72,7 +72,9 @@ export default function StudentDashboard() {
               </div>
               <div className="flex items-center gap-4">
                 <div className="text-right">
-                  <div className="text-sm font-medium text-muted-foreground">Current Learning Path</div>
+                  <div className="text-sm font-medium text-muted-foreground">
+                    {profile?.role === 'teacher' ? 'Current Managing Path' : 'Current Learning Path'}
+                  </div>
                   <div className="text-lg font-bold">{language} - Unit {unit}</div>
                 </div>
                 <Button onClick={handleChangeUnit} variant="outline" size="sm">

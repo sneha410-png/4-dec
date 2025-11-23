@@ -10,11 +10,13 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Plus, Trash2, Loader2, PlusCircle } from 'lucide-react';
 import { useAuth } from 'miaoda-auth-react';
 import { useToast } from '@/hooks/use-toast';
-import type { Quiz, QuizQuestion } from '@/types/types';
+import { useUnit } from '@/contexts/UnitContext';
+import type { Quiz, QuizQuestion, Profile } from '@/types/types';
 
 export default function QuizzesManage() {
   const { user } = useAuth();
   const { toast } = useToast();
+  const { language, unit } = useUnit();
   const [quizzes, setQuizzes] = useState<Quiz[]>([]);
   const [questionCounts, setQuestionCounts] = useState<Record<string, number>>({});
   const [loading, setLoading] = useState(true);
@@ -23,9 +25,11 @@ export default function QuizzesManage() {
   const [questionsDialogOpen, setQuestionsDialogOpen] = useState(false);
   const [selectedQuiz, setSelectedQuiz] = useState<Quiz | null>(null);
   const [questions, setQuestions] = useState<QuizQuestion[]>([]);
+  const [teacherProfile, setTeacherProfile] = useState<Profile | null>(null);
 
   useEffect(() => {
     fetchQuizzes();
+    fetchTeacherProfile();
 
     // Subscribe to real-time changes
     const channel = supabase
@@ -48,6 +52,18 @@ export default function QuizzesManage() {
     };
   }, []);
 
+  const fetchTeacherProfile = async () => {
+    if (!user) return;
+
+    const { data } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    setTeacherProfile(data);
+  };
+
   const fetchQuizzes = async () => {
     const { data } = await supabase
       .from('quizzes')
@@ -67,6 +83,20 @@ export default function QuizzesManage() {
     }
     setQuestionCounts(counts);
     setLoading(false);
+  };
+
+  const createAnnouncement = async (contentType: string, title: string, language: string, unit: number) => {
+    if (!user || !teacherProfile) return;
+
+    const teacherName = teacherProfile.full_name || teacherProfile.username || 'A teacher';
+    const message = `🧠 New ${contentType} posted by ${teacherName}: "${title}" for ${language} - Unit ${unit}`;
+
+    await supabase.from('announcements').insert({
+      title: `New ${contentType} Available`,
+      content: message,
+      posted_by: user.id,
+      recipient_type: 'students'
+    });
   };
 
   const fetchQuestions = async (quizId: string) => {
@@ -113,6 +143,10 @@ export default function QuizzesManage() {
         title: 'Success',
         description: 'Quiz created successfully'
       });
+      
+      // Create announcement for students
+      await createAnnouncement('Quiz', title, language, unit);
+      
       setDialogOpen(false);
       fetchQuizzes();
       (e.target as HTMLFormElement).reset();

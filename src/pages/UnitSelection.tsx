@@ -1,15 +1,38 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { Code2, BookOpen, ArrowRight } from 'lucide-react';
 import { useUnit } from '@/contexts/UnitContext';
+import { useAuth } from 'miaoda-auth-react';
+import { supabase } from '@/db/supabase';
+import type { Profile } from '@/types/types';
 
 export default function UnitSelection() {
   const navigate = useNavigate();
+  const { user } = useAuth();
   const { setLanguage, setUnit } = useUnit();
   const [selectedLanguage, setSelectedLanguage] = useState<string>('');
   const [selectedUnit, setSelectedUnit] = useState<number>(0);
+  const [userProfile, setUserProfile] = useState<Profile | null>(null);
+
+  useEffect(() => {
+    if (user) {
+      fetchUserProfile();
+    }
+  }, [user]);
+
+  const fetchUserProfile = async () => {
+    if (!user) return;
+
+    const { data } = await supabase
+      .from('profiles')
+      .select('*')
+      .eq('id', user.id)
+      .maybeSingle();
+
+    setUserProfile(data);
+  };
 
   const handleContinue = () => {
     if (selectedLanguage && selectedUnit) {
@@ -48,10 +71,12 @@ export default function UnitSelection() {
       <div className="w-full max-w-6xl space-y-8">
         <div className="text-center space-y-2">
           <h1 className="text-4xl font-bold bg-gradient-to-r from-primary to-secondary bg-clip-text text-transparent">
-            Select Your Learning Path
+            {userProfile?.role === 'teacher' ? 'Select Your Managing Path' : 'Select Your Learning Path'}
           </h1>
           <p className="text-muted-foreground text-lg">
-            Choose a programming language and unit to begin your journey
+            {userProfile?.role === 'teacher' 
+              ? 'Choose a programming language and unit to manage content'
+              : 'Choose a programming language and unit to begin your journey'}
           </p>
         </div>
 
