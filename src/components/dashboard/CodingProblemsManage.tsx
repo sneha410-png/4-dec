@@ -64,6 +64,8 @@ export default function CodingProblemsManage() {
     const { data } = await supabase
       .from('coding_problems')
       .select('*')
+      .eq('language', language)
+      .eq('unit', unit)
       .order('created_at', { ascending: false });
 
     setProblems(Array.isArray(data) ? data : []);
@@ -113,6 +115,8 @@ export default function CodingProblemsManage() {
       difficulty,
       solution: solution || null,
       solution_language: solutionLanguage || null,
+      language,  // Add language from context
+      unit,      // Add unit from context
       created_by: user.id
     });
 
@@ -239,7 +243,9 @@ export default function CodingProblemsManage() {
                     <SelectContent>
                       <SelectItem value="javascript">JavaScript</SelectItem>
                       <SelectItem value="python">Python</SelectItem>
+                      <SelectItem value="c">C</SelectItem>
                       <SelectItem value="cpp">C++</SelectItem>
+                      <SelectItem value="java">Java</SelectItem>
                     </SelectContent>
                   </Select>
                 </div>
