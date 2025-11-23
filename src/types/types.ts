@@ -39,6 +39,19 @@ export interface StudyMaterial {
   created_at: string;
 }
 
+export interface LineMark {
+  line: number;
+  marks: number;
+  maxMarks: number;
+  feedback?: string;
+}
+
+export interface LineMarksData {
+  lines: LineMark[];
+  totalMarks: number;
+  maxMarks: number;
+}
+
 export interface Assignment {
   id: string;
   title: string;
@@ -49,6 +62,7 @@ export interface Assignment {
   unit_id: string | null;
   language: string;
   unit: number;
+  teacher_answer: string | null;
   created_at: string;
 }
 
@@ -60,6 +74,8 @@ export interface Submission {
   file_url: string | null;
   marks: number | null;
   feedback: string | null;
+  line_marks: LineMarksData | null;
+  similarity_score: number | null;
   submitted_at: string;
 }
 

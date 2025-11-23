@@ -11,7 +11,8 @@ import { Plus, Trash2, Loader2, Eye } from 'lucide-react';
 import { useAuth } from 'miaoda-auth-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUnit } from '@/contexts/UnitContext';
-import type { Assignment, Submission, Profile } from '@/types/types';
+import LineWiseMarking from './LineWiseMarking';
+import type { Assignment, Submission, Profile, LineMarksData } from '@/types/types';
 
 interface SubmissionWithProfile extends Submission {
   profile?: Profile;
@@ -30,6 +31,8 @@ export default function AssignmentsManage() {
   const [gradingDialogOpen, setGradingDialogOpen] = useState(false);
   const [selectedSubmission, setSelectedSubmission] = useState<SubmissionWithProfile | null>(null);
   const [teacherProfile, setTeacherProfile] = useState<Profile | null>(null);
+  const [currentLineMarks, setCurrentLineMarks] = useState<LineMarksData | null>(null);
+  const [calculatedTotalMarks, setCalculatedTotalMarks] = useState<number>(0);
 
   useEffect(() => {
     fetchAssignments();
@@ -111,12 +114,14 @@ export default function AssignmentsManage() {
     const description = formData.get('description') as string;
     const deadline = formData.get('deadline') as string;
     const maxMarks = parseInt(formData.get('maxMarks') as string);
+    const teacherAnswer = formData.get('teacherAnswer') as string;
 
     const { error } = await supabase.from('assignments').insert({
       title,
       description,
       deadline,
       max_marks: maxMarks,
+      teacher_answer: teacherAnswer || null,
       created_by: user.id
     });
 
@@ -148,12 +153,15 @@ export default function AssignmentsManage() {
     if (!selectedSubmission) return;
 
     const formData = new FormData(e.currentTarget);
-    const marks = parseInt(formData.get('marks') as string);
     const feedback = formData.get('feedback') as string;
 
     const { error } = await supabase
       .from('submissions')
-      .update({ marks, feedback })
+      .update({ 
+        marks: calculatedTotalMarks, 
+        feedback,
+        line_marks: currentLineMarks
+      })
       .eq('id', selectedSubmission.id);
 
     if (error) {
@@ -168,6 +176,8 @@ export default function AssignmentsManage() {
         description: 'Submission graded successfully'
       });
       setGradingDialogOpen(false);
+      setCurrentLineMarks(null);
+      setCalculatedTotalMarks(0);
       if (selectedAssignment) {
         fetchSubmissions(selectedAssignment.id);
       }
@@ -228,6 +238,17 @@ export default function AssignmentsManage() {
               <div className="space-y-2">
                 <Label htmlFor="maxMarks">Maximum Marks</Label>
                 <Input id="maxMarks" name="maxMarks" type="number" min="1" required disabled={creating} />
+              </div>
+              <div className="space-y-2">
+                <Label htmlFor="teacherAnswer">Reference Answer (Optional)</Label>
+                <Textarea 
+                  id="teacherAnswer" 
+                  name="teacherAnswer" 
+                  placeholder="Provide your reference answer for line-wise comparison..."
+                  className="min-h-[120px]"
+                  disabled={creating} 
+                />
+                <p className="text-xs text-muted-foreground">This will be used for line-wise marking and similarity comparison</p>
               </div>
               <Button type="submit" className="w-full" disabled={creating}>
                 {creating && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
@@ -310,30 +331,74 @@ export default function AssignmentsManage() {
                                 ) : (
                                   <Dialog open={gradingDialogOpen && selectedSubmission?.id === submission.id} onOpenChange={(open) => {
                                     setGradingDialogOpen(open);
-                                    if (open) setSelectedSubmission(submission);
+                                    if (open) {
+                                      setSelectedSubmission(submission);
+                                      setCurrentLineMarks(submission.line_marks);
+                                      setCalculatedTotalMarks(submission.marks || 0);
+                                    } else {
+                                      setCurrentLineMarks(null);
+                                      setCalculatedTotalMarks(0);
+                                    }
                                   }}>
                                     <DialogTrigger asChild>
                                       <Button size="sm">Grade Submission</Button>
                                     </DialogTrigger>
-                                    <DialogContent>
+                                    <DialogContent className="max-w-4xl max-h-[90vh] overflow-y-auto">
                                       <DialogHeader>
-                                        <DialogTitle>Grade Submission</DialogTitle>
+                                        <DialogTitle>Grade Submission - {submission.profile?.full_name || submission.profile?.username}</DialogTitle>
+                                        <DialogDescription>
+                                          Use line-wise marking to grade each part of the student's answer
+                                        </DialogDescription>
                                       </DialogHeader>
                                       <form onSubmit={handleGrade} className="space-y-4">
+                                        {assignment.teacher_answer ? (
+                                          <LineWiseMarking
+                                            studentAnswer={submission.content}
+                                            teacherAnswer={assignment.teacher_answer}
+                                            maxMarks={assignment.max_marks}
+                                            currentLineMarks={currentLineMarks}
+                                            onMarksChange={(lineMarks, totalMarks) => {
+                                              setCurrentLineMarks(lineMarks);
+                                              setCalculatedTotalMarks(totalMarks);
+                                            }}
+                                          />
+                                        ) : (
+                                          <div className="space-y-4">
+                                            <Card>
+                                              <CardHeader>
+                                                <CardTitle className="text-sm">Student Answer</CardTitle>
+                                              </CardHeader>
+                                              <CardContent>
+                                                <p className="text-sm whitespace-pre-wrap bg-muted p-4 rounded">{submission.content}</p>
+                                              </CardContent>
+                                            </Card>
+                                            <div className="space-y-2">
+                                              <Label htmlFor="marks">Marks (out of {assignment.max_marks})</Label>
+                                              <Input
+                                                id="marks"
+                                                name="marks"
+                                                type="number"
+                                                min="0"
+                                                max={assignment.max_marks}
+                                                value={calculatedTotalMarks}
+                                                onChange={(e) => setCalculatedTotalMarks(parseInt(e.target.value) || 0)}
+                                                required
+                                              />
+                                            </div>
+                                          </div>
+                                        )}
                                         <div className="space-y-2">
-                                          <Label htmlFor="marks">Marks (out of {assignment.max_marks})</Label>
-                                          <Input
-                                            id="marks"
-                                            name="marks"
-                                            type="number"
-                                            min="0"
-                                            max={assignment.max_marks}
-                                            required
+                                          <Label htmlFor="feedback">Overall Feedback</Label>
+                                          <Textarea 
+                                            id="feedback" 
+                                            name="feedback" 
+                                            placeholder="Provide overall feedback for the student..."
+                                            defaultValue={submission.feedback || ''}
                                           />
                                         </div>
-                                        <div className="space-y-2">
-                                          <Label htmlFor="feedback">Feedback</Label>
-                                          <Textarea id="feedback" name="feedback" />
+                                        <div className="flex items-center justify-between p-4 bg-muted rounded-lg">
+                                          <span className="font-medium">Total Marks:</span>
+                                          <span className="text-2xl font-bold">{calculatedTotalMarks} / {assignment.max_marks}</span>
                                         </div>
                                         <Button type="submit" className="w-full">Submit Grade</Button>
                                       </form>
