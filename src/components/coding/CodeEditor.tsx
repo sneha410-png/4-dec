@@ -28,7 +28,78 @@ export default function CodeEditor({ problem, onSubmitSuccess }: CodeEditorProps
     passed: boolean;
     marks: number;
     maxMarks: number;
+    matchedLines?: number;
+    totalLines?: number;
+    similarity?: number;
   } | null>(null);
+
+  // Normalize code for comparison (remove extra whitespace, comments, etc.)
+  const normalizeCode = (code: string): string[] => {
+    return code
+      .split('\n')
+      .map(line => line.trim())
+      .filter(line => {
+        // Remove empty lines
+        if (line === '') return false;
+        // Remove single-line comments
+        if (line.startsWith('//')) return false;
+        // Remove preprocessor directives (optional - can be included)
+        // if (line.startsWith('#')) return false;
+        return true;
+      })
+      .map(line => {
+        // Remove inline comments
+        const commentIndex = line.indexOf('//');
+        if (commentIndex !== -1) {
+          line = line.substring(0, commentIndex).trim();
+        }
+        return line;
+      })
+      .filter(line => line !== '');
+  };
+
+  // Calculate line-by-line similarity
+  const calculateCodeSimilarity = (studentCode: string, teacherCode: string): {
+    matchedLines: number;
+    totalLines: number;
+    similarity: number;
+    marks: number;
+  } => {
+    const studentLines = normalizeCode(studentCode);
+    const teacherLines = normalizeCode(teacherCode);
+
+    if (teacherLines.length === 0) {
+      return { matchedLines: 0, totalLines: 0, similarity: 0, marks: 0 };
+    }
+
+    let matchedLines = 0;
+
+    // Check each student line against teacher lines
+    studentLines.forEach(studentLine => {
+      // Check if this line exists in teacher's code
+      if (teacherLines.some(teacherLine => teacherLine === studentLine)) {
+        matchedLines++;
+      }
+    });
+
+    // Calculate similarity as percentage of teacher's lines that are matched
+    const similarity = Math.round((matchedLines / teacherLines.length) * 100);
+    
+    // Award marks based on similarity
+    // If student has at least 70% matching lines, they get proportional marks
+    // Below 70%, they get reduced marks
+    let marks = similarity;
+    if (similarity < 70) {
+      marks = Math.round(similarity * 0.7); // Penalty for low similarity
+    }
+
+    return {
+      matchedLines,
+      totalLines: teacherLines.length,
+      similarity,
+      marks: Math.min(marks, 100)
+    };
+  };
 
   const getDefaultCode = () => {
     if (language === 'c') {
@@ -50,10 +121,21 @@ export default function CodeEditor({ problem, onSubmitSuccess }: CodeEditorProps
       return;
     }
 
-    if (!output.trim()) {
+    // Check if teacher provided a solution
+    if (!problem.solution || !problem.solution_language) {
       toast({
         title: 'Error',
-        description: 'Please provide the output of your code',
+        description: 'Teacher has not provided a solution for this problem yet',
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    // Enforce language matching
+    if (language !== problem.solution_language) {
+      toast({
+        title: 'Language Mismatch',
+        description: `This problem requires ${problem.solution_language.toUpperCase()} language. Please switch to ${problem.solution_language.toUpperCase()}.`,
         variant: 'destructive'
       });
       return;
@@ -61,19 +143,20 @@ export default function CodeEditor({ problem, onSubmitSuccess }: CodeEditorProps
 
     setSubmitting(true);
 
-    const expectedOutput = problem.expected_output?.trim() || '';
-    const actualOutput = output.trim();
-    const passed = actualOutput === expectedOutput;
-    const autoMarks = passed ? 100 : 0;
+    // Calculate code similarity
+    const similarityResult = calculateCodeSimilarity(code, problem.solution);
 
     const submissionData = {
       problem_id: problem.id,
       student_id: user.id,
       code,
       language,
-      actual_output: actualOutput,
-      auto_marks: autoMarks,
-      status: passed ? 'accepted' : 'wrong_answer'
+      actual_output: output.trim() || null,
+      auto_marks: similarityResult.marks,
+      status: similarityResult.similarity >= 70 ? 'accepted' : 'wrong_answer',
+      similarity_percentage: similarityResult.similarity,
+      matched_lines: similarityResult.matchedLines,
+      total_reference_lines: similarityResult.totalLines
     };
 
     const { error } = await supabase
@@ -88,17 +171,24 @@ export default function CodeEditor({ problem, onSubmitSuccess }: CodeEditorProps
       });
     } else {
       setSubmissionResult({
-        passed,
-        marks: autoMarks,
-        maxMarks: 100
+        passed: similarityResult.similarity >= 70,
+        marks: similarityResult.marks,
+        maxMarks: 100,
+        matchedLines: similarityResult.matchedLines,
+        totalLines: similarityResult.totalLines,
+        similarity: similarityResult.similarity
       });
+      
+      const message = similarityResult.similarity >= 70
+        ? `Excellent! Your code matches ${similarityResult.similarity}% with the reference solution.`
+        : `Your code matches ${similarityResult.similarity}% with the reference solution. Try to improve it!`;
+
       toast({
-        title: passed ? 'Success!' : 'Submitted',
-        description: passed 
-          ? 'Your solution is correct! Full marks awarded.' 
-          : 'Your output does not match the expected output. Please try again.',
-        variant: passed ? 'default' : 'destructive'
+        title: similarityResult.similarity >= 70 ? 'Success!' : 'Submitted',
+        description: message,
+        variant: similarityResult.similarity >= 70 ? 'default' : 'destructive'
       });
+      
       if (onSubmitSuccess) {
         onSubmitSuccess();
       }
@@ -184,12 +274,21 @@ export default function CodeEditor({ problem, onSubmitSuccess }: CodeEditorProps
       <Card>
         <CardHeader>
           <CardTitle>Code Editor</CardTitle>
-          <CardDescription>Write your solution in {language === 'c' ? 'C' : 'C++'}</CardDescription>
+          <CardDescription>
+            {problem.solution_language 
+              ? `This problem requires ${problem.solution_language.toUpperCase()} language`
+              : `Write your solution in ${language === 'c' ? 'C' : 'C++'}`
+            }
+          </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
           <div>
             <Label htmlFor="language">Programming Language</Label>
-            <Select value={language} onValueChange={(val) => setLanguage(val as 'c' | 'cpp')}>
+            <Select 
+              value={language} 
+              onValueChange={(val) => setLanguage(val as 'c' | 'cpp')}
+              disabled={!!problem.solution_language}
+            >
               <SelectTrigger>
                 <SelectValue />
               </SelectTrigger>
@@ -198,6 +297,11 @@ export default function CodeEditor({ problem, onSubmitSuccess }: CodeEditorProps
                 <SelectItem value="cpp">C++</SelectItem>
               </SelectContent>
             </Select>
+            {problem.solution_language && (
+              <p className="text-xs text-muted-foreground mt-1">
+                Language is locked to {problem.solution_language.toUpperCase()} as specified by the teacher
+              </p>
+            )}
           </div>
 
           <div>
@@ -242,21 +346,52 @@ export default function CodeEditor({ problem, onSubmitSuccess }: CodeEditorProps
                   ) : (
                     <>
                       <XCircle className="w-5 h-5 text-destructive" />
-                      Wrong Answer
+                      Needs Improvement
                     </>
                   )}
                 </CardTitle>
               </CardHeader>
-              <CardContent>
+              <CardContent className="space-y-3">
                 <div className="flex items-center gap-2">
                   <Trophy className="w-5 h-5 text-yellow-500" />
                   <span className="font-semibold">
                     Marks: {submissionResult.marks}/{submissionResult.maxMarks}
                   </span>
                 </div>
+                
+                {submissionResult.similarity !== undefined && (
+                  <div className="space-y-2">
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-muted-foreground">Code Similarity:</span>
+                      <span className="font-semibold">{submissionResult.similarity}%</span>
+                    </div>
+                    <div className="flex items-center justify-between text-sm">
+                      <span className="text-muted-foreground">Matched Lines:</span>
+                      <span className="font-semibold">
+                        {submissionResult.matchedLines}/{submissionResult.totalLines}
+                      </span>
+                    </div>
+                    <div className="w-full bg-muted rounded-full h-2">
+                      <div 
+                        className={`h-2 rounded-full transition-all ${
+                          submissionResult.similarity >= 70 ? 'bg-green-500' : 'bg-destructive'
+                        }`}
+                        style={{ width: `${submissionResult.similarity}%` }}
+                      />
+                    </div>
+                  </div>
+                )}
+                
                 {!submissionResult.passed && (
                   <p className="text-sm text-muted-foreground mt-2">
-                    Your output does not match the expected output. Please review your code and try again.
+                    Your code matches {submissionResult.similarity}% with the reference solution. 
+                    Try to match more lines from the teacher's solution to get better marks.
+                  </p>
+                )}
+                
+                {submissionResult.passed && (
+                  <p className="text-sm text-green-600 mt-2">
+                    Great job! Your code closely matches the reference solution.
                   </p>
                 )}
               </CardContent>

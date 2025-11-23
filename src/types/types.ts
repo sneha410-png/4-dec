@@ -141,6 +141,9 @@ export interface CodingSubmission {
   actual_output: string | null;
   auto_marks: number;
   status: 'pending' | 'accepted' | 'wrong_answer' | 'error';
+  similarity_percentage: number;
+  matched_lines: number;
+  total_reference_lines: number;
   submitted_at: string;
 }
 

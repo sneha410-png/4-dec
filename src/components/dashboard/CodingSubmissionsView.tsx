@@ -87,13 +87,16 @@ export default function CodingSubmissionsView() {
     }
 
     // Create CSV content
-    const headers = ['Student Name', 'Problem Title', 'Language', 'Status', 'Score', 'Submitted At'];
+    const headers = ['Student Name', 'Problem Title', 'Language', 'Status', 'Score', 'Similarity %', 'Matched Lines', 'Total Lines', 'Submitted At'];
     const rows = submissions.map((sub) => [
       sub.profile?.full_name || sub.profile?.username || 'Unknown',
       sub.problem?.title || 'Unknown Problem',
       sub.language || 'N/A',
       sub.status || 'pending',
       sub.auto_marks || 0,
+      sub.similarity_percentage || 0,
+      sub.matched_lines || 0,
+      sub.total_reference_lines || 0,
       new Date(sub.submitted_at).toLocaleString()
     ]);
 
@@ -138,8 +141,8 @@ export default function CodingSubmissionsView() {
         <style>
           body { font-family: Arial, sans-serif; margin: 20px; }
           h1 { color: #333; text-align: center; }
-          table { width: 100%; border-collapse: collapse; margin-top: 20px; }
-          th, td { border: 1px solid #ddd; padding: 12px; text-align: left; }
+          table { width: 100%; border-collapse: collapse; margin-top: 20px; font-size: 12px; }
+          th, td { border: 1px solid #ddd; padding: 8px; text-align: left; }
           th { background-color: #4f46e5; color: white; }
           tr:nth-child(even) { background-color: #f9f9f9; }
           .header { text-align: center; margin-bottom: 30px; }
@@ -159,6 +162,8 @@ export default function CodingSubmissionsView() {
               <th>Language</th>
               <th>Status</th>
               <th>Score</th>
+              <th>Similarity</th>
+              <th>Matched Lines</th>
               <th>Submitted At</th>
             </tr>
           </thead>
@@ -172,6 +177,8 @@ export default function CodingSubmissionsView() {
                 <td>${sub.language || 'N/A'}</td>
                 <td>${sub.status || 'pending'}</td>
                 <td>${sub.auto_marks || 0}/100</td>
+                <td>${sub.similarity_percentage || 0}%</td>
+                <td>${sub.matched_lines || 0}/${sub.total_reference_lines || 0}</td>
                 <td>${new Date(sub.submitted_at).toLocaleString()}</td>
               </tr>
             `
@@ -355,6 +362,7 @@ export default function CodingSubmissionsView() {
                         <TableHead>Language</TableHead>
                         <TableHead>Status</TableHead>
                         <TableHead>Score</TableHead>
+                        <TableHead>Similarity</TableHead>
                         <TableHead>Submitted</TableHead>
                         <TableHead>Actions</TableHead>
                       </TableRow>
@@ -371,6 +379,16 @@ export default function CodingSubmissionsView() {
                           <TableCell>{getStatusBadge(sub.status || 'pending')}</TableCell>
                           <TableCell>
                             <span className="font-bold">{sub.auto_marks || 0}/100</span>
+                          </TableCell>
+                          <TableCell>
+                            <div className="flex items-center gap-2">
+                              <span className="text-sm font-medium">
+                                {sub.similarity_percentage || 0}%
+                              </span>
+                              <span className="text-xs text-muted-foreground">
+                                ({sub.matched_lines || 0}/{sub.total_reference_lines || 0})
+                              </span>
+                            </div>
                           </TableCell>
                           <TableCell className="text-sm text-muted-foreground">
                             {new Date(sub.submitted_at).toLocaleString()}
@@ -419,8 +437,38 @@ export default function CodingSubmissionsView() {
                                         </p>
                                       </div>
                                     </div>
+                                    
+                                    {/* Similarity Information */}
+                                    <div className="bg-muted p-4 rounded-lg space-y-2">
+                                      <h4 className="font-semibold text-sm">Code Similarity Analysis</h4>
+                                      <div className="grid grid-cols-2 gap-4">
+                                        <div>
+                                          <p className="text-xs text-muted-foreground">Similarity Percentage</p>
+                                          <p className="text-lg font-bold">
+                                            {selectedSubmission.similarity_percentage || 0}%
+                                          </p>
+                                        </div>
+                                        <div>
+                                          <p className="text-xs text-muted-foreground">Matched Lines</p>
+                                          <p className="text-lg font-bold">
+                                            {selectedSubmission.matched_lines || 0} / {selectedSubmission.total_reference_lines || 0}
+                                          </p>
+                                        </div>
+                                      </div>
+                                      <div className="w-full bg-background rounded-full h-3 mt-2">
+                                        <div 
+                                          className={`h-3 rounded-full transition-all ${
+                                            (selectedSubmission.similarity_percentage || 0) >= 70 
+                                              ? 'bg-green-500' 
+                                              : 'bg-destructive'
+                                          }`}
+                                          style={{ width: `${selectedSubmission.similarity_percentage || 0}%` }}
+                                        />
+                                      </div>
+                                    </div>
+                                    
                                     <div>
-                                      <p className="text-sm font-medium mb-2">Code</p>
+                                      <p className="text-sm font-medium mb-2">Student Code</p>
                                       <pre className="bg-muted p-4 rounded-lg overflow-x-auto text-sm font-mono">
                                         {selectedSubmission.code}
                                       </pre>
