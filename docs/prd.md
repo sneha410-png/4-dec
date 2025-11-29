@@ -58,12 +58,10 @@ An all-in-one educational platform designed to streamline the learning and teach
   - Unit 4
 - Each unit contains identical features:
   - Study Materials
-  - Assignments
-  - MCQ Quizzes
+  - Assignments\n  - MCQ Quizzes
   - Coding Practice
   - Announcements
-  - Chat
-- Unit navigation for easy switching between units
+  - Chat\n- Unit navigation for easy switching between units
 - All content and activities are organized within respective units
 
 ### 2.5 Student Dashboard (Within Selected Course and Unit)
@@ -111,35 +109,20 @@ An all-in-one educational platform designed to streamline the learning and teach
   - Maintain submission records for each student
 - MCQ quiz creation and management system for current unit
 - **Quiz Management:**
-  - View student quiz attempts
-  - Track quiz scores automatically
+  - View student quiz attempts\n  - Track quiz scores automatically
   - Display total number of questions in each quiz
   - Maintain quiz performance records per student
 - Coding practice problem addition and management for current unit
 - **Coding Practice Management:**
   - Problem creation form with fields:\n    - Problem Title
-    - Problem Description with examples
-    - Input Specifications
-    - Output Specifications
-    - **Teacher Reference Solution (Required):** Teacher must provide a reference solution code in either C or C++ language that will be used for line-by-line comparison with student submissions
-    - **Solution Language Selection:** Teacher must select the programming language (C or C++) for the reference solution, which will enforce the same language requirement for all student submissions
-    - Test Cases (both sample and hidden)
-  - Assign coding problems to students
+    - Problem Description
+    - Test Case Input/Output Editor (for defining expected inputs and outputs)
+    - Assign to Class option
   - View student code submissions
-  - **Automatic Line-by-Line Similarity Grading System:**
-    - Platform automatically compares student code with teacher's reference solution line by line upon submission
-    - Calculates similarity percentage based on matching code patterns, logic structure, and syntax
-    - Marks are awarded proportionally based on how many lines of the student's code match the teacher's solution
-    - Detailed breakdown showing which lines of code match the reference solution
-    - Grading results automatically displayed in teacher dashboard
-  - **Teacher Dashboard Grading View:**
-    - Side-by-side comparison: Teacher's reference solution vs Student's submission
-    - Line-by-line highlighting showing matching lines (green) and non-matching lines (red)\n    - Similarity percentage prominently displayed\n    - Automatic marks calculation based on line matching percentage
-    - Detailed feedback section for teacher comments
-    - Manual adjustment option for final marks if needed
-  - Provide feedback on code quality and correctness
-  - Track completion status\n  - Maintain coding performance records
-- **Student Performance Records:**
+  - View test case execution results
+  - Provide feedback on submissions
+  - Track completion status
+  - Maintain coding performance records\n- **Student Performance Records:**
   - Individual student performance dashboard
   - Complete submission history per student
   - Grade book with all scores (assignments, quizzes, coding)\n  - Performance analytics and trends
@@ -151,14 +134,12 @@ An all-in-one educational platform designed to streamline the learning and teach
 - Announcement posting for current unit
 - Student chat interface for current unit
 - Organized sidebar navigation with unit switcher
-- **Content Management:** All uploaded materials (study materials, assignments, quizzes, coding problems) are automatically displayed on the student side within the respective units and students can interact with them
-
+- **Content Management:** All uploaded materials (study materials, assignments, quizzes, coding problems) are automatically displayed on the student side within the respective units and students can interact with them\n
 ### 2.7 MCQ Quiz System
 **Teacher Interface:**
 - Quiz creation page for current unit
 - MCQ question addition\n- Time limit configuration
-- Correct answer selection
-- Display total number of questions in quiz overview
+- Correct answer selection\n- Display total number of questions in quiz overview
 - View all student attempts and scores
 - Automatic grading and record keeping
 - Quiz performance analytics per student
@@ -171,84 +152,31 @@ An all-in-one educational platform designed to streamline the learning and teach
 - Instant results display
 - Correct/incorrect answer highlighting
 - Quiz history and scores
-
-### 2.8 Coding Practice Section
+\n### 2.8 Coding Practice Section
 **Teacher Interface:**
-- Problem creation form with fields:
-  - Problem Title
-  - Problem Description with examples and explanations
-  - Input Specifications (format and constraints)
-  - Output Specifications (expected format)
-  - **Reference Solution Code (Mandatory):** Teacher must provide a complete reference solution in either C or C++ language\n  - **Language Selection (Mandatory):** Teacher must select the programming language (C or C++) for the reference solution. This selection will restrict students to submit code only in the same language
-  - Sample Test Cases (visible to students)
-  - Hidden Test Cases (for evaluation)
-  - Difficulty level (Easy/Medium/Hard)
-  - Tags (e.g., Arrays, Strings, Dynamic Programming)
-- Assign coding problems to students for current unit
-- **Automatic Grading Dashboard:**
-  - View all student code submissions with automatic grading results
-  - **Grading Display Interface:**
-    - Side-by-side comparison view: Teacher's reference solution (left) vs Student's submission (right)\n    - Line-by-line color-coded highlighting:
-      - Green highlighting: Lines that match the teacher's solution
-      - Red highlighting: Lines that do not match\n      - Yellow highlighting: Partial matches or similar logic with different syntax
-    - **Similarity Score:** Percentage of matching lines displayed prominently at the top
-    - **Automatic Marks Calculation:** Marks awarded based on the similarity percentage (e.g., 80% similarity = 80% of total marks)
-    - Line numbers displayed for easy reference
-    - Detailed breakdown showing:\n      - Total lines in teacher's solution
-      - Total lines in student's submission
-      - Number of matching lines
-      - Number of non-matching lines
-  - Manual adjustment option for final marks if teacher wants to override automatic grading
-  - Add detailed feedback comments for specific lines or overall submission
-  - Review submission history and multiple attempts per student
-  - Track completion and success rate per student
-  - Maintain coding performance records with automatic grading history
-\n**Student Interface:**
-- Access coding problems within current unit
-- **Language Restriction Display:** Problem page clearly shows the required programming language (C or C++) that must be used for submission
-- LeetCode-style problem page layout:\n  - Left panel: Problem Title, Problem Description, Input Specifications, Output Specifications, Sample Test Cases, and Required Language indicator
-  - Right panel: Code editor with language locked to the teacher's selected language (C or C++)
-- **Language Enforcement:** Code editor only allows writing code in the language specified by the teacher (C or C++). Language selection dropdown is disabled and shows only the required language
-- Interactive code editor features:
-  - Syntax highlighting for the required language
-  - Auto-completion\n  - Line numbers
-  - Code formatting
-- Action buttons:
-  - **Run button:** Execute code against sample test cases and display output with real-time correctness checking
-  - **Submit button:** Submit code for automatic platform evaluation and line-by-line similarity grading
-- **Real-Time Code Checking (After Running Code):**
-  - When student clicks'Run', the system executes the code against sample test cases\n  - **Correctness Indicator Display:**
-    - Shows percentage of correct output compared to expected output
-    - Line-by-line comparison of student's output vs expected output
-    - **Red highlighting:** Lines in the output that are incorrect ordo not match expected results
-    - **Green highlighting:** Lines in the output that are correct and match expected results
-    - Detailed error messages for incorrect outputs
-    - Visual feedback showing which test cases passed and which failed
-  - Students can see exactly where their code is producing incorrect results before submission
-  - Allows students to debug and improve their code based on real-time feedback
-- **Automatic Grading Results Display (After Submission):**
-  - Similarity score showing percentage match with teacher's reference solution
-  - **Marks awarded automatically based on:**
-    - Line-by-line code comparison with teacher's reference solution
-    - Output correctness percentage from test case execution
-    - Combined scoring considering both code similarity and output accuracy
-  - **Detailed Feedback View:**
-    - Side-by-side comparison of student's code and teacher's reference solution
-    - Line-by-line highlighting showing matching (green) and non-matching (red) lines in the code
-    - Output comparison showing correct (green) and incorrect (red) output lines
-    - Breakdown of which parts of the code match the expected approach
-    - Test case results with pass/fail indicators
-    - Teacher's additional comments and feedback (if provided)
-  - Visual representation of matching vs non-matching code sections and output accuracy
-- Submission history with:\n  - Timestamp\n  - Language used (C or C++)
-  - Similarity percentage
-  - Output correctness percentage
-  - Marks received (automatically calculated based on code similarity and output accuracy)
-  - Teacher feedback
-  - Code snapshot
-- Progress tracking and problem completion status
+- **Create Coding Question Page:**
+  - Problem Title field
+  - Problem Description field\n  - Test Case Input/Output Editor:\n    - Add multiple test cases\n    - Define input for each test case
+    - Define expected output for each test case
+    - Mark test cases as sample (visible to students) or hidden\n  - Assign to Class option
+  - Save and publish functionality
+- View all student submissions
+- View test case execution results for each submission
+- Provide feedback and comments on student code
+- Track completion status per student
+- Maintain coding performance records
+
+**Student Interface:**
+- **Solve Coding Question Page:**\n  - Left panel: Problem Description and Sample Test Cases display
+  - Right panel: Monaco Code Editor with syntax highlighting
+  - **Run Button:** Execute code against sample test cases and display output
+  - **Submit Button:** Submit code for evaluation against all test cases (including hidden ones)
+  - **Output Panel:** Display execution results, test case pass/fail status, and any error messages
+- View submission history with timestamps and scores
+- Track problem completion status
 \n### 2.9 Assignment System
-**Teacher Interface:**\n- Assignment creation with title, description, deadline, and file attachments for current unit
+**Teacher Interface:**
+- Assignment creation with title, description, deadline, and file attachments for current unit
 - Uploaded assignments automatically displayed on student side within current unit
 - Students can download assignment files and attachments
 - View all student submissions with timestamps
@@ -273,10 +201,9 @@ An all-in-one educational platform designed to streamline the learning and teach
 - Personal dashboard showing overall performance per course
 - Assignment grades and history
 - Quiz scores and attempts
-- Coding practice scores with automatic similarity percentages, output correctness percentages, and submission history
+- Coding practice scores and submission history
 - Visual charts and progress indicators
-- **Download performance report with format selection:**
-  - PDF format option: Generates formatted PDF report with charts and tables
+- **Download performance report with format selection:**\n  - PDF format option: Generates formatted PDF report with charts and tables
   - Excel format option: Generates spreadsheet with detailed performance data
   - Report includes all academic records (assignments, quizzes, coding practice)
 \n**For Teachers:**
@@ -284,87 +211,77 @@ An all-in-one educational platform designed to streamline the learning and teach
 - Complete academic records per student
 - Class-wide performance analytics
 - Submission tracking across all activities
-- Grade book with filtering and sorting\n- **Automatic grading records:** All coding practice submissions show automatic similarity-based grades and output correctness scores in the grade book
+- Grade book with filtering and sorting
 - **Export student records with format selection:**
   - PDF format option: Generates formatted PDF report for selected student
   - Excel format option: Generates spreadsheet with complete student data
   - Export includes all performance metrics and submission history
-- Performance comparison tools\n\n### 2.12 Additional Features
-- Search functionality
-- Filter options
-- Dark/Light mode toggle
+- Performance comparison tools
+
+### 2.12 Additional Features
+- Search functionality\n- Filter options\n- Dark/Light mode toggle
 - Notifications panel
 - Deadline countdown timers
 - Analytics dashboard for administrators
-\n### 2.13 Database and Technical Requirements
-**Database Schema Updates:**
-- coding_problems table must store:
-  - Teacher reference solution code
-  - Solution language (C or C++)
-  - Language constraint for student submissions
-  - Sample test cases with expected outputs
-  - Hidden test cases with expected outputs
-- student_submissions table must store:
-  - Student code\n  - Submission language
-  - Automatic similarity percentage
-  - Output correctness percentage
-  - Automatic marks calculation (combined score)
-  - Line-by-line comparison results
-  - Test case execution results
-  - Timestamp of automatic grading
-\n**Automatic Grading Algorithm Requirements:**
-- Line-by-line code comparison engine
-- Syntax normalization (handling whitespace, comments, formatting differences)
-- Logic pattern matching (identifying similar algorithmic approaches)
-- **Real-time code execution engine:**
-  - Execute student code against sample test cases when'Run' is clicked
-  - Compare actual output with expected output line by line
-  - Calculate output correctness percentage
-  - Highlight incorrect output lines in red and correct lines in green
-- **Combined scoring system:**
-  - Code similarity percentage calculation based on:
-    - Exact line matches
-    - Logical equivalence
-    - Variable naming similarity
-    - Control flow structure matching
-  - Output correctness percentage based on test case results
-  - Final marks calculation combining both code similarity and output accuracy
-- Real-time grading upon student submission
-- Storage of comparison results and test case execution results for teacher review
+\n### 2.13 Code Execution Engine Integration
+**Judge0 API Integration:**
+- Integrate Judge0 API for secure code execution
+- **Execution Flow:**
+  1. Student writes code in Monaco editor and clicks Submit
+  2. Backend sends code and test cases to Judge0 API
+  3. Judge0 executes code securely in isolated environment
+  4. Judge0 returns execution output and status
+  5. Backend compares actual output with expected output for each test case
+  6. Marks are automatically assigned based on number of test cases passed
+  7. Submission details (code, results, marks) are saved in database
+  8. Results are displayed to student in output panel
+- Support for multiple programming languages (C, C++, Python, Java, etc.)
+- Execution time and memory usage tracking
+- Error handling and timeout management
 
-**Language Enforcement:**
-- Problem creation must capture teacher's language selection (C or C++)
-- Student code editor must be restricted to the same language as teacher's reference solution
-- Submission validation to reject code in incorrect language
-- Clear error messages if student attempts to submit code in wrong language
-\n##3. Design Style\n
+### 2.14 Database Requirements
+**Database Schema:**
+- coding_problems table:
+  - problem_id\n  - title
+  - description
+  - unit_id
+  - course_id
+  - created_by (teacher_id)
+  - created_at
+- test_cases table:
+  - test_case_id
+  - problem_id
+  - input\n  - expected_output
+  - is_sample (boolean: true for visible, false for hidden)
+- student_submissions table:
+  - submission_id
+  - problem_id
+  - student_id
+  - code\n  - language
+  - submission_time\n  - execution_status
+  - test_cases_passed
+  - total_test_cases
+  - marks\n  - feedback
+\n## 3. Design Style
+
 ### 3.1 Color Scheme
 - Primary colors: Indigo and Purple for main interface elements and navigation
 - Accent colors: Teal for interactive elements, Yellow for highlights and notifications
 - Background: White base with Soft Grey sections for visual separation
-- Success indicator: Green for high similarity scores (70%+), matching code lines, correct output lines, and positive feedback
-- Warning indicator: Orange for medium similarity scores (40-69%)
-- Error indicator: Red for low similarity scores (below 40%), non-matching code lines, incorrect output lines, and areas needing improvement
-- Neutral indicator: Yellow for partial matches and similar logic with different syntax
+- Success indicator: Green for passed test cases and positive feedback
+- Error indicator: Red for failed test cases and errors
+- Warning indicator: Orange for warnings and pending actions
 
 ### 3.2 Typography
 - Font families: Poppins, Inter, or Nunito for clean readability
-- Monospace font (e.g., Fira Code, Monaco, Consolas) for code editor, code comparison views, and output display to ensure proper alignment
+- Monospace font (e.g., Fira Code, Monaco, Consolas) for code editor and output display
 \n### 3.3 Visual Elements
-- Rounded card components with soft drop shadows for depth (used for course selection and unit cards)
+- Rounded card components with soft drop shadows for depth
 - Smooth spacing and consistent padding throughout interface
 - Rounded edges on buttons and containers
 - Minimal and clean UI approach avoiding visual clutter
 - Split-panel layout for coding problems (description on left, editor on right)
-- **Side-by-side comparison view for automatic grading display:**
-  - Equal-width panels for teacher and student code
-  - Synchronized scrolling between panels
-  - Line-by-line color-coded highlighting (green for matches, red for non-matches, yellow for partial matches)
-  - Clear visual separation between the two code panels
-- **Output comparison view:**
-  - Side-by-side display of expected output vs actual output
-  - Line-by-line color-coded highlighting (green for correct lines, red for incorrect lines)
-- Similarity percentage and output correctness percentage displayed as prominent circular progress indicators or percentage badges
+- Clear visual indicators for test case results (pass/fail badges)
 - Download icons and buttons with clear visual indicators
 
 ### 3.4 Layout Style
@@ -373,5 +290,4 @@ An all-in-one educational platform designed to streamline the learning and teach
 - Sidebar navigation for easy access to main sections and unit switching
 - Professional appearance similar to enterprise dashboards
 - LeetCode-inspired coding interface with clean separation of problem description and code editor
-- Diff-style comparison view for automatic code similarity analysis with color-coded line highlighting
-- Clear visual hierarchy in grading dashboard showing similarity score, output correctness, marks, and detailed comparison
+- Clear visual hierarchy in output panel showing test results and execution details

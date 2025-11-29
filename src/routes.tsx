@@ -3,6 +3,7 @@ import Dashboard from './pages/Dashboard';
 import Login from './pages/Login';
 import QuizAttempt from './pages/QuizAttempt';
 import UnitSelection from './pages/UnitSelection';
+import SolveCodingProblem from './pages/SolveCodingProblem';
 import type { ReactNode } from 'react';
 
 export interface RouteConfig {
@@ -35,6 +36,12 @@ const routes: RouteConfig[] = [
     name: 'Quiz Attempt',
     path: '/quiz/:quizId',
     element: <QuizAttempt />,
+    visible: false
+  },
+  {
+    name: 'Solve Coding Problem',
+    path: '/coding/:id',
+    element: <SolveCodingProblem />,
     visible: false
   },
   {
