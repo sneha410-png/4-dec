@@ -24,6 +24,9 @@ export default function CodeEditor({ problem, onSubmitSuccess }: CodeEditorProps
   const [language, setLanguage] = useState<'c' | 'cpp'>(problem.solution_language as 'c' | 'cpp' || 'c');
   const [output, setOutput] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const [lineStatus, setLineStatus] = useState<{ line: string; correct: boolean; lineNumber: number }[]>([]);
+  const [showComparison, setShowComparison] = useState(false);
   const [submissionResult, setSubmissionResult] = useState<{
     passed: boolean;
     marks: number;
@@ -107,6 +110,70 @@ export default function CodeEditor({ problem, onSubmitSuccess }: CodeEditorProps
     } else {
       return '// Write your C++ code here\n#include <iostream>\nusing namespace std;\n\nint main() {\n    // Your code here\n    return 0;\n}\n';
     }
+  };
+
+  // Check code and show line-by-line comparison
+  const handleCheckCode = () => {
+    if (!code.trim()) {
+      toast({
+        title: 'Error',
+        description: 'Please write some code first',
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    if (!problem.solution) {
+      toast({
+        title: 'Error',
+        description: 'Teacher has not provided a solution for this problem yet',
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    setChecking(true);
+
+    // Get normalized lines
+    const studentLines = code.split('\n');
+    const teacherNormalizedLines = normalizeCode(problem.solution);
+    
+    // Check each student line
+    const lineStatusArray = studentLines.map((line, index) => {
+      const normalizedLine = line.trim();
+      
+      // Skip empty lines and comments for checking
+      if (normalizedLine === '' || normalizedLine.startsWith('//')) {
+        return { line, correct: true, lineNumber: index + 1 }; // Don't mark comments/empty as wrong
+      }
+      
+      // Remove inline comments for comparison
+      let lineToCheck = normalizedLine;
+      const commentIndex = lineToCheck.indexOf('//');
+      if (commentIndex !== -1) {
+        lineToCheck = lineToCheck.substring(0, commentIndex).trim();
+      }
+      
+      // Check if this line exists in teacher's solution
+      const isCorrect = teacherNormalizedLines.some(teacherLine => teacherLine === lineToCheck);
+      
+      return { line, correct: isCorrect, lineNumber: index + 1 };
+    });
+
+    setLineStatus(lineStatusArray);
+    setShowComparison(true);
+    setChecking(false);
+
+    // Calculate statistics
+    const totalNonEmptyLines = lineStatusArray.filter(l => l.line.trim() !== '' && !l.line.trim().startsWith('//')).length;
+    const correctLines = lineStatusArray.filter(l => l.correct && l.line.trim() !== '' && !l.line.trim().startsWith('//')).length;
+    const percentage = totalNonEmptyLines > 0 ? Math.round((correctLines / totalNonEmptyLines) * 100) : 0;
+
+    toast({
+      title: 'Code Checked',
+      description: `${correctLines}/${totalNonEmptyLines} lines match the reference solution (${percentage}%)`,
+      variant: percentage >= 70 ? 'default' : 'destructive'
+    });
   };
 
   const handleSubmit = async () => {
@@ -397,10 +464,77 @@ export default function CodeEditor({ problem, onSubmitSuccess }: CodeEditorProps
             </p>
           </div>
 
-          <Button onClick={handleSubmit} disabled={submitting} className="w-full">
-            <Send className="w-4 h-4 mr-2" />
-            {submitting ? 'Submitting...' : 'Submit Solution'}
-          </Button>
+          {/* Check Code Button */}
+          <div className="flex gap-2">
+            <Button 
+              onClick={handleCheckCode} 
+              disabled={checking || !code.trim()} 
+              variant="outline"
+              className="flex-1"
+            >
+              <CheckCircle2 className="w-4 h-4 mr-2" />
+              {checking ? 'Checking...' : 'Check Code'}
+            </Button>
+            <Button 
+              onClick={handleSubmit} 
+              disabled={submitting} 
+              className="flex-1"
+            >
+              <Send className="w-4 h-4 mr-2" />
+              {submitting ? 'Submitting...' : 'Submit Solution'}
+            </Button>
+          </div>
+
+          {/* Line-by-Line Comparison */}
+          {showComparison && lineStatus.length > 0 && (
+            <Card className="border-blue-500">
+              <CardHeader>
+                <CardTitle className="text-base flex items-center gap-2">
+                  <CheckCircle2 className="w-5 h-5 text-blue-500" />
+                  Code Analysis
+                </CardTitle>
+                <CardDescription>
+                  Lines marked in red do not match the reference solution
+                </CardDescription>
+              </CardHeader>
+              <CardContent>
+                <div className="bg-muted p-4 rounded-lg">
+                  <div className="font-mono text-sm space-y-1">
+                    {lineStatus.map((lineInfo, index) => (
+                      <div 
+                        key={index}
+                        className={`flex gap-2 p-1 rounded ${
+                          !lineInfo.correct && lineInfo.line.trim() !== '' && !lineInfo.line.trim().startsWith('//')
+                            ? 'bg-red-100 dark:bg-red-950 border-l-4 border-red-500' 
+                            : ''
+                        }`}
+                      >
+                        <span className="text-muted-foreground w-8 text-right select-none">
+                          {lineInfo.lineNumber}
+                        </span>
+                        <span className={`flex-1 ${
+                          !lineInfo.correct && lineInfo.line.trim() !== '' && !lineInfo.line.trim().startsWith('//')
+                            ? 'text-red-700 dark:text-red-300 font-semibold' 
+                            : ''
+                        }`}>
+                          {lineInfo.line || ' '}
+                        </span>
+                        {!lineInfo.correct && lineInfo.line.trim() !== '' && !lineInfo.line.trim().startsWith('//') && (
+                          <span className="text-red-500 text-xs">✗</span>
+                        )}
+                      </div>
+                    ))}
+                  </div>
+                </div>
+                <div className="mt-4 p-3 bg-blue-50 dark:bg-blue-950 rounded-lg">
+                  <p className="text-sm text-blue-700 dark:text-blue-300">
+                    <strong>Tip:</strong> Red lines indicate code that doesn't match the teacher's reference solution. 
+                    Review these lines and try to match the expected approach.
+                  </p>
+                </div>
+              </CardContent>
+            </Card>
+          )}
 
           {submissionResult && (
             <Card className={submissionResult.passed ? 'border-green-500' : 'border-destructive'}>
