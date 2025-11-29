@@ -1,12 +1,16 @@
 import { useEffect, useState } from 'react';
 import { supabase } from '@/db/supabase';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Star } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
+import { Star, Trash2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 import type { Feedback } from '@/types/types';
 
 export default function FeedbackView() {
   const [feedback, setFeedback] = useState<Feedback[]>([]);
   const [loading, setLoading] = useState(true);
+  const { toast } = useToast();
 
   useEffect(() => {
     fetchFeedback();
@@ -20,6 +24,24 @@ export default function FeedbackView() {
 
     setFeedback(Array.isArray(data) ? data : []);
     setLoading(false);
+  };
+
+  const handleDelete = async (id: string) => {
+    const { error } = await supabase.from('feedback').delete().eq('id', id);
+
+    if (error) {
+      toast({
+        title: 'Error',
+        description: error.message,
+        variant: 'destructive'
+      });
+    } else {
+      toast({
+        title: 'Success',
+        description: 'Feedback deleted successfully'
+      });
+      fetchFeedback();
+    }
   };
 
   if (loading) {
@@ -69,8 +91,34 @@ export default function FeedbackView() {
                     <p className="text-sm text-muted-foreground">{item.suggestions}</p>
                   </div>
                 )}
-                <div className="text-xs text-muted-foreground">
-                  {new Date(item.created_at).toLocaleString()}
+                <div className="flex items-center justify-between">
+                  <div className="text-xs text-muted-foreground">
+                    {new Date(item.created_at).toLocaleString()}
+                  </div>
+                  <AlertDialog>
+                    <AlertDialogTrigger asChild>
+                      <Button
+                        size="sm"
+                        variant="destructive"
+                      >
+                        <Trash2 className="w-4 h-4" />
+                      </Button>
+                    </AlertDialogTrigger>
+                    <AlertDialogContent>
+                      <AlertDialogHeader>
+                        <AlertDialogTitle>Delete Feedback</AlertDialogTitle>
+                        <AlertDialogDescription>
+                          Are you sure you want to delete this feedback? This action cannot be undone.
+                        </AlertDialogDescription>
+                      </AlertDialogHeader>
+                      <AlertDialogFooter>
+                        <AlertDialogCancel>Cancel</AlertDialogCancel>
+                        <AlertDialogAction onClick={() => handleDelete(item.id)}>
+                          Delete
+                        </AlertDialogAction>
+                      </AlertDialogFooter>
+                    </AlertDialogContent>
+                  </AlertDialog>
                 </div>
               </CardContent>
             </Card>
