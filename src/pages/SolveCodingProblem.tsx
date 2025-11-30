@@ -321,9 +321,10 @@ export default function SolveCodingProblem() {
               </div>
 
               <Tabs defaultValue="custom" className="w-full">
-                <TabsList className="grid w-full grid-cols-2">
+                <TabsList className="grid w-full grid-cols-3">
                   <TabsTrigger value="custom">Custom Input</TabsTrigger>
                   <TabsTrigger value="results">Test Results</TabsTrigger>
+                  <TabsTrigger value="playground">Practice Playground</TabsTrigger>
                 </TabsList>
 
                 <TabsContent value="custom" className="space-y-4">
@@ -399,6 +400,25 @@ export default function SolveCodingProblem() {
                       ))}
                     </div>
                   )}
+                </TabsContent>
+
+                <TabsContent value="playground" className="space-y-4">
+                  <div className="space-y-3">
+                    <p className="text-sm text-muted-foreground">
+                      Practice coding in an interactive playground environment. This is a separate coding environment where you can experiment and learn.
+                    </p>
+                    <div className="border rounded-lg overflow-hidden bg-background">
+                      <iframe
+                        src="https://medo.dev/projects/app-7x22nlwpk54x"
+                        className="w-full h-[600px] border-0"
+                        title="Coding Practice Playground"
+                        allow="clipboard-read; clipboard-write"
+                      />
+                    </div>
+                    <p className="text-xs text-muted-foreground">
+                      💡 Tip: Use this playground to practice and experiment before writing your final solution in the main editor.
+                    </p>
+                  </div>
                 </TabsContent>
               </Tabs>
 

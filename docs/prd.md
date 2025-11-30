@@ -3,22 +3,21 @@
 ## 1. Website Overview
 
 ### 1.1 Website Name
-Fusion\n
+Fusion
+
 ### 1.2 Website Description
 Fusion is a comprehensive student-teacher learning platform that integrates study materials, assignments, quizzes, coding practice, announcements, and chat systems into one unified educational environment with complete performance tracking and record management. The platform features a course-based structure with unit organization for streamlined content delivery.
 
-### 1.3 Core Positioning
-An all-in-one educational platform designed to streamline the learning and teaching experience by combining essential academic tools with comprehensive student performance tracking in a modern, accessible interface.
+### 1.3 Core Positioning\nAn all-in-one educational platform designed to streamline the learning and teaching experience by combining essential academic tools with comprehensive student performance tracking in a modern, accessible interface.
 
 ## 2. Main Features
-
-### 2.1 User Authentication
-**Sign Up:**
-- Role selection: Student or Teacher (mandatory selection before registration)
-- Registration form fields:\n  - Full Name
-  - Email Address
-  - Password
-  - Confirm Password\n  - Role-specific fields (e.g., Student ID for students, Department for teachers)
+\n### 2.1 User Authentication
+**Sign Up:**\n- Role selection: Student or Teacher (mandatory selection before registration)
+- Registration form fields:
+  - Full Name
+  - Email Address\n  - Password
+  - Confirm Password
+  - Role-specific fields (e.g., Student ID for students, Department for teachers)
 - Email verification process
 \n**Login:**
 - Role selection: Student or Teacher (mandatory selection before login)
@@ -30,19 +29,19 @@ An all-in-one educational platform designed to streamline the learning and teach
 - Redirect to Course Selection Page after successful login
 
 ### 2.2 Home Page
-- Hero section with headline:'Study. Practice. Grow — All in One Place.'
+- Hero section with headline: 'Study. Practice. Grow — All in One Place.'
 - Subheadline explaining platform capabilities
 - Call-to-action buttons: Get Started and Explore Features
 - Hero illustration showcasing students studying and coding
-- Features showcase section with4 cards:
+- Features showcase section with 4 cards:
   - Study Materials: Download notes, PDFs, videos, and teacher uploads
   - Assignments: Submit work, track marks, view feedback
   - MCQ Quizzes: Attempt timed quizzes with instant scoring
   - Coding Practice: Solve teacher-assigned problems with code submission and grading
 \n### 2.3 Course Selection Page
-**After Login Interface (Both Student and Teacher):**
-- Display two course cards:
-  - C Programming\n  - C++ Programming
+**After Login Interface (Both Student and Teacher):**\n- Display two course cards:
+  - C Programming
+  - C++ Programming
 - Each course card shows:
   - Course name and icon
   - Brief description
@@ -52,43 +51,42 @@ An all-in-one educational platform designed to streamline the learning and teach
 
 ### 2.4 Course Dashboard Structure
 **After Selecting Course (C or C++):**
-- Display4 unit cards:
-  - Unit 1\n  - Unit 2
+- Display 4 unit cards:
+  - Unit 1
+  - Unit 2
   - Unit 3
   - Unit 4
 - Each unit contains identical features:
   - Study Materials
-  - Assignments\n  - MCQ Quizzes
+  - Assignments
+  - MCQ Quizzes
   - Coding Practice
   - Announcements
-  - Chat\n- Unit navigation for easy switching between units
-- All content and activities are organized within respective units
-
+  - Chat
+- Unit navigation for easy switching between units
+- All content and activities are organized within respective units\n
 ### 2.5 Student Dashboard (Within Selected Course and Unit)
 - Profile card displaying name and image
 - Current course and unit indicator
 - **Study materials access:**
-  - View all materials uploaded by teachers for current unit
-  - Download functionality for all uploaded files (PDFs, images, videos)
+  - View all materials uploaded by teachers for current unit\n  - Download functionality for all uploaded files (PDFs, images, videos)
   - Material preview before download
   - File type icons and size display
 - **Assignments section:**
   - View all assignments posted for current unit
-  - Download assignment files and attachments
-  - Assignment submission interface with file upload
-  - Submission status tracking (submitted/pending/late)
-  - View grades and feedback after teacher evaluation
+  - Download assignment files and attachments\n  - Assignment submission interface with file upload
+  - Submission status tracking (submitted/pending/late)\n  - View grades and feedback after teacher evaluation
 - Marks and feedback display for all submissions
 - MCQ quizzes interface with attempt and submission functionality for current unit
 - Coding practice problems with submission capability for current unit
 - **Personal Performance Record:**
   - Overall grade summary per course
   - Assignment scores and submission history
-  - Quiz results with date and score
-  - Coding practice scores and submission history
+  - Quiz results with date and score\n  - Coding practice scores and submission history
   - Progress charts and analytics
   - **Download performance report with format selection:**
-    - PDF format option\n    - Excel format option
+    - PDF format option
+    - Excel format option
     - Report includes all performance data (assignments, quizzes, coding practice)
 - Announcements feed for current unit
 - Messaging system for current unit
@@ -98,34 +96,36 @@ An all-in-one educational platform designed to streamline the learning and teach
 - Teacher profile and course information management
 - Current course and unit indicator
 - **Study Materials Upload:**
-  - File upload functionality (PDF, images, videos) for current unit
-  - Uploaded materials automatically displayed on student side within current unit
+  - File upload functionality (PDF, images, videos) for current unit\n  - Uploaded materials automatically displayed on student side within current unit
   - Students can view and download all uploaded materials
   - Material management (edit, delete, reorder)\n- **Assignment Management:**
   - Assignment posting with title, description, deadline, and file attachments for current unit
-  - Posted assignments automatically displayed on student side within current unit\n  - Students can view assignment details and download attached files
-  - View all student submissions\n  - Track submission status (submitted/pending/late)
+  - Posted assignments automatically displayed on student side within current unit
+  - Students can view assignment details and download attached files
+  - View all student submissions
+  - Track submission status (submitted/pending/late)
   - Grade assignments and provide feedback
   - Maintain submission records for each student
 - MCQ quiz creation and management system for current unit
 - **Quiz Management:**
-  - View student quiz attempts\n  - Track quiz scores automatically
+  - View student quiz attempts
+  - Track quiz scores automatically
   - Display total number of questions in each quiz
   - Maintain quiz performance records per student
 - Coding practice problem addition and management for current unit
-- **Coding Practice Management:**
-  - Problem creation form with fields:\n    - Problem Title
+- **Coding Practice Management:**\n  - Problem creation form with fields:
+    - Problem Title
     - Problem Description
     - Test Case Input/Output Editor (for defining expected inputs and outputs)
     - Assign to Class option
   - View student code submissions
-  - View test case execution results
-  - Provide feedback on submissions
-  - Track completion status
-  - Maintain coding performance records\n- **Student Performance Records:**
+  - View test case execution results\n  - Provide feedback on submissions
+  - Track completion status\n  - Maintain coding performance records
+- **Student Performance Records:**
   - Individual student performance dashboard
   - Complete submission history per student
-  - Grade book with all scores (assignments, quizzes, coding)\n  - Performance analytics and trends
+  - Grade book with all scores (assignments, quizzes, coding)
+  - Performance analytics and trends
   - **Export student records with format selection:**
     - PDF format option
     - Excel format option
@@ -134,49 +134,47 @@ An all-in-one educational platform designed to streamline the learning and teach
 - Announcement posting for current unit
 - Student chat interface for current unit
 - Organized sidebar navigation with unit switcher
-- **Content Management:** All uploaded materials (study materials, assignments, quizzes, coding problems) are automatically displayed on the student side within the respective units and students can interact with them\n
+- **Content Management:** All uploaded materials (study materials, assignments, quizzes, coding problems) are automatically displayed on the student side within the respective units and students can interact with them
+
 ### 2.7 MCQ Quiz System
 **Teacher Interface:**
 - Quiz creation page for current unit
-- MCQ question addition\n- Time limit configuration
+- MCQ question addition
+- Time limit configuration
 - Correct answer selection\n- Display total number of questions in quiz overview
 - View all student attempts and scores
 - Automatic grading and record keeping
 - Quiz performance analytics per student
-
-**Student Interface:**
-- Access quizzes within current unit
-- Quiz overview showing total number of questions before starting
+\n**Student Interface:**
+- Access quizzes within current unit\n- Quiz overview showing total number of questions before starting
 - Quiz attempt page with countdown timer
 - Submit quiz functionality
 - Instant results display
 - Correct/incorrect answer highlighting
 - Quiz history and scores
-\n### 2.8 Coding Practice Section
-**Teacher Interface:**
-- **Create Coding Question Page:**
-  - Problem Title field
-  - Problem Description field\n  - Test Case Input/Output Editor:\n    - Add multiple test cases\n    - Define input for each test case
+
+### 2.8 Coding Practice Section\n**Teacher Interface:**
+- **Create Coding Question Page:**\n  - Problem Title field
+  - Problem Description field
+  - Test Case Input/Output Editor:\n    - Add multiple test cases\n    - Define input for each test case
     - Define expected output for each test case
-    - Mark test cases as sample (visible to students) or hidden\n  - Assign to Class option
+    - Mark test cases as sample (visible to students) or hidden
+  - Assign to Class option
   - Save and publish functionality
 - View all student submissions
-- View test case execution results for each submission
-- Provide feedback and comments on student code
+- View test case execution results for each submission\n- Provide feedback and comments on student code
 - Track completion status per student
 - Maintain coding performance records
 
 **Student Interface:**
-- **Solve Coding Question Page:**\n  - Left panel: Problem Description and Sample Test Cases display
-  - Right panel: Monaco Code Editor with syntax highlighting
-  - **Run Button:** Execute code against sample test cases and display output
-  - **Submit Button:** Submit code for evaluation against all test cases (including hidden ones)
-  - **Output Panel:** Display execution results, test case pass/fail status, and any error messages
+- **Integrated Coding Application:**
+  - Embed the coding practice application from https://medo.dev/projects/app-7x22nlwpk54x
+  - Application provides complete coding interface with problem solving capabilities
+  - Students can access all coding problems through this integrated application
 - View submission history with timestamps and scores
 - Track problem completion status
 \n### 2.9 Assignment System
-**Teacher Interface:**
-- Assignment creation with title, description, deadline, and file attachments for current unit
+**Teacher Interface:**\n- Assignment creation with title, description, deadline, and file attachments for current unit
 - Uploaded assignments automatically displayed on student side within current unit
 - Students can download assignment files and attachments
 - View all student submissions with timestamps
@@ -191,26 +189,27 @@ An all-in-one educational platform designed to streamline the learning and teach
 - Submit assignments with file upload
 - Track submission status
 - View grades and feedback
-- Assignment history and performance\n
+- Assignment history and performance
+
 ### 2.10 Communication Features
 - Teacher announcement broadcasting system for current unit
 - Student-teacher chat interface for current unit
 - Clean message UI design
-\n### 2.11 Performance Tracking System
+
+### 2.11 Performance Tracking System
 **For Students:**
 - Personal dashboard showing overall performance per course
 - Assignment grades and history
 - Quiz scores and attempts
 - Coding practice scores and submission history
 - Visual charts and progress indicators
-- **Download performance report with format selection:**\n  - PDF format option: Generates formatted PDF report with charts and tables
+- **Download performance report with format selection:**
+  - PDF format option: Generates formatted PDF report with charts and tables
   - Excel format option: Generates spreadsheet with detailed performance data
   - Report includes all academic records (assignments, quizzes, coding practice)
-\n**For Teachers:**
-- Individual student performance profiles
-- Complete academic records per student
-- Class-wide performance analytics
-- Submission tracking across all activities
+
+**For Teachers:**
+- Individual student performance profiles\n- Complete academic records per student\n- Class-wide performance analytics\n- Submission tracking across all activities
 - Grade book with filtering and sorting
 - **Export student records with format selection:**
   - PDF format option: Generates formatted PDF report for selected student
@@ -219,11 +218,13 @@ An all-in-one educational platform designed to streamline the learning and teach
 - Performance comparison tools
 
 ### 2.12 Additional Features
-- Search functionality\n- Filter options\n- Dark/Light mode toggle
+- Search functionality\n- Filter options
+- Dark/Light mode toggle
 - Notifications panel
 - Deadline countdown timers
 - Analytics dashboard for administrators
-\n### 2.13 Code Execution Engine Integration
+
+### 2.13 Code Execution Engine Integration
 **Judge0 API Integration:**
 - Integrate Judge0 API for secure code execution
 - **Execution Flow:**
@@ -235,14 +236,14 @@ An all-in-one educational platform designed to streamline the learning and teach
   6. Marks are automatically assigned based on number of test cases passed
   7. Submission details (code, results, marks) are saved in database
   8. Results are displayed to student in output panel
-- Support for multiple programming languages (C, C++, Python, Java, etc.)
-- Execution time and memory usage tracking
+- Support for multiple programming languages (C, C++, Python, Java, etc.)\n- Execution time and memory usage tracking
 - Error handling and timeout management
 
 ### 2.14 Database Requirements
 **Database Schema:**
 - coding_problems table:
-  - problem_id\n  - title
+  - problem_id
+  - title
   - description
   - unit_id
   - course_id
@@ -252,24 +253,24 @@ An all-in-one educational platform designed to streamline the learning and teach
   - test_case_id
   - problem_id
   - input\n  - expected_output
-  - is_sample (boolean: true for visible, false for hidden)
-- student_submissions table:
+  - is_sample (boolean: true for visible, false for hidden)\n- student_submissions table:
   - submission_id
   - problem_id
   - student_id
-  - code\n  - language
-  - submission_time\n  - execution_status
+  - code
+  - language
+  - submission_time
+  - execution_status
   - test_cases_passed
   - total_test_cases
-  - marks\n  - feedback
-\n## 3. Design Style
+  - marks
+  - feedback\n
+## 3. Design Style
 
 ### 3.1 Color Scheme
-- Primary colors: Indigo and Purple for main interface elements and navigation
-- Accent colors: Teal for interactive elements, Yellow for highlights and notifications
+- Primary colors: Indigo and Purple for main interface elements and navigation\n- Accent colors: Teal for interactive elements, Yellow for highlights and notifications
 - Background: White base with Soft Grey sections for visual separation
-- Success indicator: Green for passed test cases and positive feedback
-- Error indicator: Red for failed test cases and errors
+- Success indicator: Green for passed test cases and positive feedback\n- Error indicator: Red for failed test cases and errors
 - Warning indicator: Orange for warnings and pending actions
 
 ### 3.2 Typography
