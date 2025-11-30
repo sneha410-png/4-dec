@@ -7,12 +7,14 @@ import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/u
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Label } from '@/components/ui/label';
 import { useAuth } from 'miaoda-auth-react';
-import { Code, Trophy, CheckCircle2, Clock, ArrowUpDown } from 'lucide-react';
+import { Code, Trophy, CheckCircle2, Clock, ArrowUpDown, UserCheck } from 'lucide-react';
 import CodeEditor from './CodeEditor';
+import { assignedProblemsApi } from '@/db/api';
 import type { CodingProblem, CodingSubmission } from '@/types/types';
 
 interface ProblemWithSubmission extends CodingProblem {
   submission?: CodingSubmission;
+  isAssigned?: boolean;
 }
 
 type SortOption = 'newest' | 'oldest' | 'title' | 'difficulty';
@@ -86,6 +88,10 @@ export default function StudentCodingProblems() {
       .eq('student_id', user.id)
       .order('submitted_at', { ascending: false });
 
+    // Fetch assigned problems
+    const assignedProblems = await assignedProblemsApi.getAssignedToStudent(user.id);
+    const assignedProblemIds = new Set(assignedProblems.map(ap => ap.problem_id));
+
     const submissionMap = new Map();
     (submissionsData || []).forEach((sub) => {
       if (!submissionMap.has(sub.problem_id)) {
@@ -95,7 +101,8 @@ export default function StudentCodingProblems() {
 
     const problemsWithSubmissions = (problemsData || []).map((problem) => ({
       ...problem,
-      submission: submissionMap.get(problem.id)
+      submission: submissionMap.get(problem.id),
+      isAssigned: assignedProblemIds.has(problem.id)
     }));
 
     setProblems(problemsWithSubmissions);
@@ -181,7 +188,7 @@ export default function StudentCodingProblems() {
                       <Code className="w-5 h-5" />
                       {problem.title}
                     </CardTitle>
-                    <CardDescription className="mt-2">
+                    <CardDescription className="mt-2 flex items-center gap-2 flex-wrap">
                       <Badge
                         variant={
                           problem.difficulty === 'easy'
@@ -193,6 +200,12 @@ export default function StudentCodingProblems() {
                       >
                         {problem.difficulty}
                       </Badge>
+                      {problem.isAssigned && (
+                        <Badge variant="outline" className="bg-primary/10 text-primary border-primary/20">
+                          <UserCheck className="w-3 h-3 mr-1" />
+                          Assigned by Teacher
+                        </Badge>
+                      )}
                     </CardDescription>
                   </div>
                   {problem.submission && (

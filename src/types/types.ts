@@ -177,6 +177,34 @@ export interface Feedback {
   created_at: string;
 }
 
+export interface AssignedProblem {
+  id: string;
+  problem_id: string;
+  assigned_by: string;
+  assigned_to: string | null;
+  assigned_at: string;
+  due_date: string | null;
+}
+
+export interface StudentScore {
+  assignment_id: string;
+  problem_id: string;
+  problem_title: string;
+  difficulty: 'easy' | 'medium' | 'hard';
+  assigned_by: string;
+  teacher_name: string | null;
+  assigned_to: string | null;
+  student_name: string | null;
+  assigned_at: string;
+  submission_id: string | null;
+  marks: number | null;
+  max_marks: number | null;
+  auto_marks: number | null;
+  status: string | null;
+  submitted_at: string | null;
+  completion_status: 'Not Submitted' | 'Completed' | 'Attempted';
+}
+
 export interface AssignmentWithSubmission extends Assignment {
   submission?: Submission;
 }

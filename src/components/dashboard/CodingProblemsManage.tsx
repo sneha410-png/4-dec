@@ -8,11 +8,14 @@ import { Textarea } from '@/components/ui/textarea';
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog';
 import { AlertDialog, AlertDialogAction, AlertDialogCancel, AlertDialogContent, AlertDialogDescription, AlertDialogFooter, AlertDialogHeader, AlertDialogTitle, AlertDialogTrigger } from '@/components/ui/alert-dialog';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Trash2, Loader2 } from 'lucide-react';
+import { Plus, Trash2, Loader2, Send, BarChart3 } from 'lucide-react';
 import { useAuth } from 'miaoda-auth-react';
 import { useToast } from '@/hooks/use-toast';
 import { useUnit } from '@/contexts/UnitContext';
-import type { CodingProblem, Profile } from '@/types/types';
+import { assignedProblemsApi } from '@/db/api';
+import type { CodingProblem, Profile, StudentScore } from '@/types/types';
+import { Badge } from '@/components/ui/badge';
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 
 export default function CodingProblemsManage() {
   const { user } = useAuth();
@@ -23,6 +26,10 @@ export default function CodingProblemsManage() {
   const [creating, setCreating] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [teacherProfile, setTeacherProfile] = useState<Profile | null>(null);
+  const [assignedProblems, setAssignedProblems] = useState<Set<string>>(new Set());
+  const [studentScores, setStudentScores] = useState<StudentScore[]>([]);
+  const [scoresDialogOpen, setScoresDialogOpen] = useState(false);
+  const [selectedProblemId, setSelectedProblemId] = useState<string | null>(null);
 
   useEffect(() => {
     fetchProblems();
@@ -157,6 +164,53 @@ export default function CodingProblemsManage() {
         description: 'Problem deleted successfully'
       });
       fetchProblems();
+    }
+  };
+
+  const handleAssign = async (problemId: string) => {
+    if (!user) return;
+
+    try {
+      await assignedProblemsApi.assignToAllStudents(problemId, user.id);
+      setAssignedProblems(prev => new Set(prev).add(problemId));
+      toast({
+        title: 'Success',
+        description: 'Problem assigned to all students'
+      });
+    } catch (error: any) {
+      toast({
+        title: 'Error',
+        description: error.message,
+        variant: 'destructive'
+      });
+    }
+  };
+
+  const handleViewScores = async (problemId: string) => {
+    setSelectedProblemId(problemId);
+    try {
+      const scores = await assignedProblemsApi.getScoresForProblem(problemId);
+      setStudentScores(scores);
+      setScoresDialogOpen(true);
+    } catch (error: any) {
+      toast({
+        title: 'Error',
+        description: error.message,
+        variant: 'destructive'
+      });
+    }
+  };
+
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case 'Not Submitted':
+        return <Badge variant="secondary">{status}</Badge>;
+      case 'Completed':
+        return <Badge variant="default" className="bg-green-600">{status}</Badge>;
+      case 'Attempted':
+        return <Badge variant="outline">{status}</Badge>;
+      default:
+        return <Badge>{status}</Badge>;
     }
   };
 
@@ -306,6 +360,28 @@ export default function CodingProblemsManage() {
                     </div>
                   )}
                 </div>
+                
+                <div className="flex gap-2">
+                  <Button
+                    size="sm"
+                    variant="default"
+                    className="flex-1"
+                    onClick={() => handleAssign(problem.id)}
+                  >
+                    <Send className="w-4 h-4 mr-2" />
+                    Assign to Students
+                  </Button>
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    className="flex-1"
+                    onClick={() => handleViewScores(problem.id)}
+                  >
+                    <BarChart3 className="w-4 h-4 mr-2" />
+                    View Scores
+                  </Button>
+                </div>
+
                 <AlertDialog>
                   <AlertDialogTrigger asChild>
                     <Button
@@ -338,6 +414,70 @@ export default function CodingProblemsManage() {
           ))}
         </div>
       )}
+
+      <Dialog open={scoresDialogOpen} onOpenChange={setScoresDialogOpen}>
+        <DialogContent className="max-w-4xl max-h-[80vh] overflow-y-auto">
+          <DialogHeader>
+            <DialogTitle>Student Scores</DialogTitle>
+            <DialogDescription>
+              View student submissions and scores for this problem
+            </DialogDescription>
+          </DialogHeader>
+          
+          {studentScores.length === 0 ? (
+            <div className="text-center py-8 text-muted-foreground">
+              No submissions yet
+            </div>
+          ) : (
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Student</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Marks</TableHead>
+                  <TableHead>Auto Marks</TableHead>
+                  <TableHead>Submitted At</TableHead>
+                </TableRow>
+              </TableHeader>
+              <TableBody>
+                {studentScores.map((score) => (
+                  <TableRow key={score.assignment_id}>
+                    <TableCell className="font-medium">
+                      {score.student_name || 'All Students'}
+                    </TableCell>
+                    <TableCell>
+                      {getStatusBadge(score.completion_status)}
+                    </TableCell>
+                    <TableCell>
+                      {score.marks !== null ? (
+                        <span className="font-semibold">
+                          {score.marks}/{score.max_marks || 0}
+                        </span>
+                      ) : (
+                        <span className="text-muted-foreground">-</span>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      {score.auto_marks !== null ? (
+                        <span>{score.auto_marks}</span>
+                      ) : (
+                        <span className="text-muted-foreground">-</span>
+                      )}
+                    </TableCell>
+                    <TableCell>
+                      {score.submitted_at ? (
+                        new Date(score.submitted_at).toLocaleString()
+                      ) : (
+                        <span className="text-muted-foreground">Not submitted</span>
+                      )}
+                    </TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          )}
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }
