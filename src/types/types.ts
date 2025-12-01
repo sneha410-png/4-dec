@@ -300,6 +300,8 @@ export interface ProblemAssignment {
   score?: number;
   completed_at?: string;
   code_problems?: CodeProblem;
+  unit?: number;
+  language?: string;
 }
 
 export interface UserRanking {

@@ -251,6 +251,8 @@ export const codeMasterApi = {
     assigned_by: string;
     assigned_to?: string;
     due_date?: string;
+    unit?: number;
+    language?: string;
   }) {
     const { data, error } = await supabase
       .from('problem_assignments')
@@ -262,13 +264,21 @@ export const codeMasterApi = {
     return data;
   },
 
-  // Get assigned problems for a student
-  async getStudentAssignments(studentId: string) {
-    const { data, error } = await supabase
+  // Get assigned problems for a student (filtered by unit and language)
+  async getStudentAssignments(studentId: string, unit?: number, language?: string) {
+    let query = supabase
       .from('problem_assignments')
       .select('*, code_problems(*)')
-      .eq('assigned_to', studentId)
-      .order('assigned_at', { ascending: false });
+      .eq('assigned_to', studentId);
+
+    if (unit !== undefined) {
+      query = query.eq('unit', unit);
+    }
+    if (language) {
+      query = query.eq('language', language);
+    }
+
+    const { data, error } = await query.order('assigned_at', { ascending: false });
 
     if (error) throw error;
     return Array.isArray(data) ? data : [];

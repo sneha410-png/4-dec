@@ -19,18 +19,19 @@ An all-in-one educational platform designed to streamline the learning and teach
 - User account features including profile management, password reset, and account settings
 
 ### 2.2 Home Page
-- Hero section with headline: 'Study. Practice. Grow — All in One Place.'
+- Hero section with headline:'Study. Practice. Grow — All in One Place.'
 - Subheadline explaining platform capabilities
 - Call-to-action buttons: Get Started and Explore Features
 - Hero illustration showcasing students studying and coding
-- Features showcase section with 4 cards:
+- Features showcase section with4 cards:
   - Study Materials: Download notes, PDFs, videos, and teacher uploads
   - Assignments: Submit work, track marks, view feedback
   - MCQ Quizzes: Attempt timed quizzes with instant scoring
   - Coding Practice: Solve teacher-assigned problems with code submission and grading
 \n### 2.3 Course Selection Page
 **After Login Interface (Both Student and Teacher):**
-- Display two course cards:\n  - C Programming\n  - C++ Programming
+- Display two course cards:
+  - C Programming\n  - C++ Programming
 - Each course card shows:
   - Course name and icon
   - Brief description
@@ -46,12 +47,12 @@ An all-in-one educational platform designed to streamline the learning and teach
   - Unit 4
 - Each unit contains identical features:
   - Study Materials
-  - Assignments
-  - MCQ Quizzes
+  - Assignments\n  - MCQ Quizzes
   - Coding Practice
   - Announcements
   - Chat\n- Unit navigation for easy switching between units
 - All content and activities are organized within respective units
+- **Unit-specific problem assignment:** Problems assigned by teacher in a specific unit will only appear in that unit, not in other units
 
 ### 2.5 Student Dashboard (Within Selected Course and Unit)
 - Profile card displaying name and image
@@ -65,23 +66,25 @@ An all-in-one educational platform designed to streamline the learning and teach
   - View all assignments posted for current unit
   - Download assignment files and attachments
   - Assignment submission interface with file upload
-  - Submission status tracking (submitted/pending/pending/late)
+  - Submission status tracking (submitted/pending/late)
   - View grades and feedback after teacher evaluation
 - Marks and feedback display for all submissions
 - MCQ quizzes interface with attempt and submission functionality for current unit
 - **Integrated Coding Practice Platform (LeetCode-style):**
   - Access through dedicated coding section in student dashboard
-  - View assigned coding problems from teacher
-  - Complete coding interface with problem-solving capabilities
+  - **Two separate interfaces:**
+    - **i. Practice Problems:** Access to all 140coding questions for self-practice, scoring tracked but not sent to teacher
+    - **ii. Teacher Assigned Questions:** View problems assigned by teacher for current unit only, scoring tracked and automatically sent to teacher
+  - **Problem Assignment Capability:** Students can assign problems to themselves from the practice problem bank
+  - Complete coding interface with problem-solving capabilities for both sections
 - **Personal Performance Record:**
   - Overall grade summary per course
   - Assignment scores and submission history
   - Quiz results with date and score
-  - Coding practice scores with detailed performance metrics
+  - Coding practice scores with detailed performance metrics (separate tracking for practice problems and teacher-assigned problems)
   - Progress charts and analytics
   - **Download performance report with format selection:**
-    - PDF format option
-    - Excel format option
+    - PDF format option\n    - Excel format option
     - Report includes all performance data (assignments, quizzes, coding practice)
 - Announcements feed for current unit
 - Messaging system for current unit
@@ -91,32 +94,33 @@ An all-in-one educational platform designed to streamline the learning and teach
 - Current course and unit indicator
 - **Study Materials Upload:**
   - File upload functionality (PDF, images, videos) for current unit
-  - Uploaded materials automatically displayed on student side within current unit
-  - Students can view and download all uploaded materials
+  - Uploaded materials automatically displayed on student side within current unit\n  - Students can view and download all uploaded materials
   - Material management (edit, delete, reorder)\n- **Assignment Management:**
-  - Assignment posting with title, description, deadline, and file attachments for current unit
-  - Posted assignments automatically displayed on student side within current unit
+  - Assignment posting with title, description, deadline, and file attachments for current unit\n  - Posted assignments automatically displayed on student side within current unit
   - Students can view assignment details and download attached files
-  - View all student submissions
-  - Track submission status (submitted/pending/late)
+  - View all student submissions\n  - Track submission status (submitted/pending/late)
   - Grade assignments and provide feedback
   - Maintain submission records for each student
 - MCQ quiz creation and management system for current unit
 - **Quiz Management:**
-  - View student quiz attempts\n  - Track quiz scores automatically
+  - View student quiz attempts
+  - Track quiz scores automatically
   - Display total number of questions in each quiz
   - Maintain quiz performance records per student
 - **Coding Practice Management:**
-  - Access to100pre-loaded coding questions (80+ from LeetCode-style problems)
-  - Question list display with filtering and search capabilities
+  - Access to 140 pre-loaded coding questions (100+ from LeetCode-style problems)
+  - Question list display with filtering capabilities (no search functionality)
   - Each question shows:
     - Problem title
     - Difficulty level (Easy/Medium/Hard)
     - Topic tags
     - Assignment status
-  - Click on any question to assign it to students
-  - Assignment triggers notification to all students\n  - **View Student Coding Results:**
-    - Complete submission history for each student
+  - Click on any question to assign it to students in current unit
+  - **Unit-specific assignment:** Assigned problems only appear in the specific unit where they were assigned
+  - Assignment triggers notification to all students in that unit
+  - **View Student Coding Results:**
+    - Complete submission history for each student (both practice problems and teacher-assigned problems)
+    - Receive automatic results for teacher-assigned questions only
     - Test case pass/fail details
     - Execution time and memory usage
     - Code submissions with syntax highlighting
@@ -136,7 +140,8 @@ An all-in-one educational platform designed to streamline the learning and teach
 - Announcement posting for current unit
 - Student chat interface for current unit
 - Organized sidebar navigation with unit switcher
-\n### 2.7 MCQ Quiz System
+
+### 2.7 MCQ Quiz System
 **Teacher Interface:**
 - Quiz creation page for current unit
 - MCQ question addition\n- Time limit configuration
@@ -150,21 +155,29 @@ An all-in-one educational platform designed to streamline the learning and teach
 - Quiz overview showing total number of questions before starting
 - Quiz attempt page with countdown timer
 - Submit quiz functionality
-- Instant results display
-- Correct/incorrect answer highlighting
+- Instant results display\n- Correct/incorrect answer highlighting
 - Quiz history and scores
 
 ### 2.8 Integrated Coding Practice Platform (LeetCode-Style Clone)
 \n**Platform Name:** CodeMaster (integrated within Fusion)
 
 **Core Features:**
-\n#### 2.8.1 Student Coding Interface
-- **Problem List View:**
-  - Display assigned problems from teacher
-  - Filter by difficulty (Easy/Medium/Hard)
-  - Filter by topic tags
-  - Show completion status for each problem
-  - Display acceptance rate and difficulty rating
+
+#### 2.8.1 Student Coding Interface
+- **Two Separate Problem Views:**
+  - **i. Practice Problems:**
+    - Access to all 140 coding questions for self-practice
+    - Filter by difficulty (Easy/Medium/Hard)
+    - Filter by topic tags
+    - Show completion status for each problem
+    - Display acceptance rate and difficulty rating
+    - Students can assign problems to themselves
+    - Scoring tracked in personal dashboard but not sent to teacher
+  - **ii. Teacher Assigned Questions:**
+    - Display only problems assigned by teacher for current unit\n    - Unit-specific display: Problems assigned in Unit 1 only appear in Unit 1, etc.
+    - Filter by difficulty and topic tags
+    - Show completion status and deadline
+    - Scoring automatically sent to teacher upon submission
 \n- **Problem Solving Interface:**
   - Split-panel layout:\n    - Left panel: Problem description with examples and constraints
     - Right panel: Code editor with language selection
@@ -177,7 +190,8 @@ An all-in-one educational platform designed to streamline the learning and teach
   - **Language Support:**
     - C\n    - C++
     - Java
-  - **Test Case Validation:**\n    - Sample test cases visible to students
+  - **Test Case Validation:**
+    - Sample test cases visible to students
     - Run code against sample test cases before submission
     - View input, expected output, and actual output
     - Hidden test cases executed upon final submission
@@ -189,15 +203,17 @@ An all-in-one educational platform designed to streamline the learning and teach
       - Memory usage
       - Error messages (if any)
     - Automatic scoring based on test cases passed
+    - **Result routing:** Practice problem scores saved locally, teacher-assigned problem scores sent to teacher automatically
 
 - **Submission History:**
-  - View all previous submissions for each problem
+  - View all previous submissions for each problem (both practice and assigned)
   - Timestamp for each submission
   - Status (Accepted/Wrong Answer/Time Limit Exceeded/Runtime Error)
   - Code view for each submission
   - Performance metrics (time and memory)\n\n- **User Ranking System:**
   - Global leaderboard showing top performers
-  - Ranking based on:\n    - Number of problems solved
+  - Ranking based on:
+    - Number of problems solved (both practice and assigned)
     - Acceptance rate
     - Average execution time
   - Class-specific leaderboard
@@ -215,9 +231,10 @@ An all-in-one educational platform designed to streamline the learning and teach
 
 #### 2.8.2 Teacher Coding Dashboard
 - **Pre-loaded Question Bank:**
-  - 100 coding questions available for assignment
-  - 80+ questions inspired by LeetCode-style problems
-  - Questions categorized by:\n    - Difficulty: Easy (30questions), Medium (50 questions), Hard (20 questions)
+  - 140 coding questions available for assignment
+  - 110+ questions inspired by LeetCode-style problems
+  - Questions categorized by:
+    - Difficulty: Easy (40questions), Medium (60 questions), Hard (40 questions)
     - Topics: Arrays, Strings, Linked Lists, Trees, Graphs, Dynamic Programming, Sorting, Searching, etc.
   - Each question includes:
     - Problem title
@@ -226,11 +243,11 @@ An all-in-one educational platform designed to streamline the learning and teach
     - Constraints\n    - Multiple test cases (sample and hidden)
     - Expected time and space complexity
 \n- **Question List Interface:**
-  - Grid or list view of all100 questions
-  - Search functionality by title or topic
+  - Grid or list view of all 140 questions
   - Filter by difficulty level
   - Filter by topic tags
   - Sort by difficulty, topic, or assignment status
+  - No search functionality
   - Each question card displays:
     - Question number and title
     - Difficulty badge
@@ -240,14 +257,16 @@ An all-in-one educational platform designed to streamline the learning and teach
     - Average acceptance rate
 \n- **Question Assignment:**
   - Click on any question to view full details
-  - Assign button to assign question to all students in current unit
-  - Assignment triggers notification:'New Coding Problem Assigned by Teacher'
+  - Assign button to assign question to all students in current unit only
+  - **Unit-specific assignment:** Assigned problems only appear in the specific unit where they were assigned
+  - Assignment triggers notification:'New Coding Problem Assigned by Teacher' to students in that unit
   - Set deadline for problem completion (optional)
   - Assign multiple questions at once
   - Unassign functionality
 
 - **Student Results Dashboard:**
-  - View results for each assigned question
+  - View results for teacher-assigned questions only (practice problem results not visible to teacher)
+  - Automatic result submission when students complete assigned problems
   - Student-wise performance table showing:
     - Student name
     - Submission status (Submitted/Not Submitted)
@@ -280,23 +299,25 @@ An all-in-one educational platform designed to streamline the learning and teach
     - Export all problems for selected student
     - Export entire class performance
     - Date range filtering
-
-#### 2.8.3 Code Execution Engine
+\n#### 2.8.3 Code Execution Engine
 - **Judge0 API Integration:**
   - Secure code execution in isolated environment
   - Support for C, C++, and Java\n  - Execution flow:\n    1. Student writes code and clicks Submit
     2. Code sent to Judge0 API with test cases
-    3. Judge0 executes code securely\n    4. Returns execution output, time, and memory usage
+    3. Judge0 executes code securely
+    4. Returns execution output, time, and memory usage
     5. Backend compares output with expected results
     6. Marks calculated: (Test Cases Passed / Total Test Cases) × 100
     7. Results saved and displayed to student
+    8. **Result routing:** If problem is teacher-assigned, results automatically sent to teacher; if practice problem, results saved locally only
   - Error handling for:
     - Compilation errors
     - Runtime errors\n    - Time limit exceeded
     - Memory limit exceeded
   - Execution limits:
     - Time limit: 2 seconds per test case
-    - Memory limit: 256 MB\n\n### 2.9 Assignment System
+    - Memory limit: 256 MB
+\n### 2.9 Assignment System
 **Teacher Interface:**
 - Assignment creation with title, description, deadline, and file attachments for current unit
 - Uploaded assignments automatically displayed on student side within current unit
@@ -319,10 +340,9 @@ An all-in-one educational platform designed to streamline the learning and teach
 - Clean message UI design
 \n### 2.11 Performance Tracking System
 **For Students:**
-- Personal dashboard showing overall performance per course
-- Assignment grades and history
+- Personal dashboard showing overall performance per course\n- Assignment grades and history
 - Quiz scores and attempts
-- Coding practice scores with detailed metrics from CodeMaster platform
+- Coding practice scores with detailed metrics from CodeMaster platform (separate tracking for practice problems and teacher-assigned problems)
 - Visual charts and progress indicators
 - **Download performance report with format selection:**
   - PDF format option: Generates formatted PDF report with charts and tables
@@ -336,10 +356,9 @@ An all-in-one educational platform designed to streamline the learning and teach
 - Grade book with filtering and sorting\n- **Export student records with format selection:**\n  - PDF format option: Generates formatted PDF report for selected student
   - Excel format option: Generates spreadsheet with complete student data
   - Export includes all performance metrics and submission history
-- Performance comparison tools\n\n### 2.12 Additional Features
-- Search functionality
-- Filter options
-- Dark/Light mode toggle
+- Performance comparison tools
+\n### 2.12 Additional Features
+- Filter options\n- Dark/Light mode toggle
 - Notifications panel
 - Deadline countdown timers
 - Analytics dashboard for administrators
@@ -357,9 +376,8 @@ An all-in-one educational platform designed to streamline the learning and teach
 \n- **problem_assignments table:**
   - assignment_id
   - problem_id
-  - unit_id
-  - course_id
-  - assigned_by (teacher_id)
+  - unit_id (specific unit where problem is assigned)
+  - course_id\n  - assigned_by (teacher_id)
   - assigned_at
   - deadline
 \n- **student_submissions table:**
@@ -375,7 +393,10 @@ An all-in-one educational platform designed to streamline the learning and teach
   - execution_time
   - memory_used
   - error_message
-\n- **user_rankings table:**
+  - submission_type (practice/assigned)
+  - sent_to_teacher (boolean, true only for assigned problems)
+
+- **user_rankings table:**
   - user_id
   - problems_solved
   - acceptance_rate
@@ -383,7 +404,7 @@ An all-in-one educational platform designed to streamline the learning and teach
   - rank_score
   - last_updated
 
-##3. Design Style
+## 3. Design Style
 
 ### 3.1 Color Scheme
 - Primary colors: Indigo and Purple for main interface elements and navigation
@@ -408,6 +429,7 @@ An all-in-one educational platform designed to streamline the learning and teach
 - Achievement badges and ranking displays with icons
 - Question cards with difficulty badges and topic tags
 - Export buttons with clear PDF and Excel icons
+- Visual distinction between Practice Problems and Teacher Assigned Questions sections
 
 ### 3.4 Layout Style
 - Modern dashboard-style layout with card-based organization
@@ -418,3 +440,4 @@ An all-in-one educational platform designed to streamline the learning and teach
 - Leaderboard display with ranking tables and user statistics
 - Question bank grid layout with filtering sidebar
 - Student results table with sortable columns and export options
+- Tabbed interface for Practice Problems and Teacher Assigned Questions in student dashboard
