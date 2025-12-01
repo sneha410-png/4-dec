@@ -111,8 +111,8 @@ export default function ProblemDetail() {
   const handleRun = async () => {
     if (!code.trim()) {
       toast({
-        title: 'Error',
-        description: 'Please write some code first',
+        title: 'त्रुटि',
+        description: 'कृपया पहले कोड लिखें',
         variant: 'destructive'
       });
       return;
@@ -146,15 +146,17 @@ export default function ProblemDetail() {
         setOutput(`Error:\n${result.stderr}`);
       } else if (result.compile_output) {
         setOutput(`Compilation Error:\n${result.compile_output}`);
+      } else if (result.message) {
+        setOutput(`Error: ${result.message}`);
       } else {
-        setOutput('No output');
+        setOutput('कोई आउटपुट नहीं');
       }
     } catch (error) {
       console.error('Error running code:', error);
-      setOutput('Error: Failed to execute code');
+      setOutput('Error: कोड एक्सीक्यूट करने में विफल');
       toast({
-        title: 'Error',
-        description: 'Failed to run code',
+        title: 'त्रुटि',
+        description: 'कोड रन करने में विफल',
         variant: 'destructive'
       });
     } finally {
@@ -165,8 +167,8 @@ export default function ProblemDetail() {
   const handleSubmit = async () => {
     if (!user) {
       toast({
-        title: 'Error',
-        description: 'Please login to submit',
+        title: 'त्रुटि',
+        description: 'कृपया सबमिट करने के लिए लॉगिन करें',
         variant: 'destructive'
       });
       return;
@@ -174,8 +176,8 @@ export default function ProblemDetail() {
 
     if (!code.trim()) {
       toast({
-        title: 'Error',
-        description: 'Please write some code first',
+        title: 'त्रुटि',
+        description: 'कृपया पहले कोड लिखें',
         variant: 'destructive'
       });
       return;
@@ -219,11 +221,16 @@ export default function ProblemDetail() {
           expected: expectedOutput,
           actual: actualOutput,
           passed,
-          error: result.stderr || result.compile_output
+          error: result.stderr || result.compile_output,
+          executionTime: result.time,
+          memory: result.memory
         });
       }
 
       setTestResults(results);
+
+      // Calculate score
+      const score = Math.round((passedCount / problem.test_cases.length) * 100);
 
       // Determine status
       let status: CodeSubmission['status'] = 'Wrong Answer';
@@ -245,19 +252,31 @@ export default function ProblemDetail() {
         total_tests: problem.test_cases.length
       });
 
-      toast({
-        title: status === 'Accepted' ? 'Success!' : 'Submission Recorded',
-        description: `${passedCount}/${problem.test_cases.length} test cases passed`,
-        variant: status === 'Accepted' ? 'default' : 'destructive'
-      });
+      // Refresh submissions
+      fetchSubmissions();
+
+      // Show appropriate message
+      if (status === 'Accepted') {
+        toast({
+          title: '🎉 बधाई हो!',
+          description: `सभी टेस्ट केस पास! स्कोर: ${score}/100`,
+          duration: 5000
+        });
+      } else {
+        toast({
+          title: 'सबमिशन रिकॉर्ड हुआ',
+          description: `${passedCount}/${problem.test_cases.length} टेस्ट केस पास | स्कोर: ${score}/100`,
+          variant: 'destructive'
+        });
+      }
 
       // Refresh submissions
       fetchSubmissions();
     } catch (error) {
       console.error('Error submitting code:', error);
       toast({
-        title: 'Error',
-        description: 'Failed to submit code',
+        title: 'त्रुटि',
+        description: 'कोड सबमिट करने में विफल',
         variant: 'destructive'
       });
     } finally {
@@ -489,53 +508,112 @@ export default function ProblemDetail() {
                   />
                 </TabsContent>
                 <TabsContent value="output" className="mt-0">
-                  <pre className="min-h-[200px] p-4 bg-muted rounded-lg text-sm font-mono whitespace-pre-wrap">
-                    {output || 'Run your code to see output here...'}
-                  </pre>
+                  <div className="min-h-[200px]">
+                    {output ? (
+                      <pre className={`p-4 rounded-lg text-sm font-mono whitespace-pre-wrap ${
+                        output.includes('Error') || output.includes('error')
+                          ? 'bg-red-50 border border-red-200 text-red-900 dark:bg-red-950 dark:border-red-800 dark:text-red-100'
+                          : 'bg-muted'
+                      }`}>
+                        {output}
+                      </pre>
+                    ) : (
+                      <div className="p-4 text-sm text-muted-foreground text-center">
+                        कोड रन करें आउटपुट देखने के लिए...
+                      </div>
+                    )}
+                  </div>
                 </TabsContent>
-                <TabsContent value="results" className="mt-0 space-y-2">
+                <TabsContent value="results" className="mt-0 space-y-3">
                   {testResults.length === 0 ? (
                     <p className="text-sm text-muted-foreground text-center py-8">
-                      Submit your code to see test results...
+                      अपना कोड सबमिट करें टेस्ट रिजल्ट देखने के लिए...
                     </p>
                   ) : (
-                    testResults.map((result, idx) => (
-                      <div
-                        key={idx}
-                        className={`p-3 rounded-lg border ${
-                          result.passed
-                            ? 'bg-green-50 border-green-200 dark:bg-green-950 dark:border-green-800'
-                            : 'bg-red-50 border-red-200 dark:bg-red-950 dark:border-red-800'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2 mb-2">
-                          {result.passed ? (
-                            <CheckCircle2 className="w-4 h-4 text-green-600" />
-                          ) : (
-                            <XCircle className="w-4 h-4 text-red-600" />
-                          )}
-                          <span className="font-medium text-sm">
-                            Test Case {idx + 1}
-                          </span>
-                        </div>
-                        {!result.passed && (
-                          <div className="text-xs space-y-1 ml-6">
-                            <div>
-                              <span className="text-muted-foreground">Expected:</span>
-                              <pre className="bg-background p-1 rounded mt-1">
-                                {result.expected}
-                              </pre>
+                    <>
+                      {/* Score Display */}
+                      <div className={`p-4 rounded-lg border-2 text-center ${
+                        testResults.every(r => r.passed)
+                          ? 'bg-gradient-to-r from-green-50 to-emerald-50 border-green-300 dark:from-green-950 dark:to-emerald-950 dark:border-green-700'
+                          : 'bg-muted border-border'
+                      }`}>
+                        {testResults.every(r => r.passed) ? (
+                          <div className="space-y-2">
+                            <div className="text-4xl">🎉</div>
+                            <div className="text-2xl font-bold text-green-700 dark:text-green-400">
+                              बधाई हो!
                             </div>
-                            <div>
-                              <span className="text-muted-foreground">Got:</span>
-                              <pre className="bg-background p-1 rounded mt-1">
-                                {result.actual || result.error || 'No output'}
-                              </pre>
+                            <div className="text-lg font-semibold">
+                              सभी टेस्ट केस पास हो गए!
+                            </div>
+                            <div className="text-3xl font-bold text-green-600 dark:text-green-500">
+                              स्कोर: {Math.round((testResults.filter(r => r.passed).length / testResults.length) * 100)}/100
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="space-y-2">
+                            <div className="text-lg font-semibold">
+                              टेस्ट रिजल्ट
+                            </div>
+                            <div className="text-2xl font-bold">
+                              स्कोर: {Math.round((testResults.filter(r => r.passed).length / testResults.length) * 100)}/100
+                            </div>
+                            <div className="text-sm text-muted-foreground">
+                              {testResults.filter(r => r.passed).length}/{testResults.length} टेस्ट केस पास
                             </div>
                           </div>
                         )}
                       </div>
-                    ))
+
+                      {/* Test Cases */}
+                      {testResults.map((result, idx) => (
+                        <div
+                          key={idx}
+                          className={`p-3 rounded-lg border-2 ${
+                            result.passed
+                              ? 'bg-green-50 border-green-300 dark:bg-green-950 dark:border-green-700'
+                              : 'bg-red-50 border-red-300 dark:bg-red-950 dark:border-red-700'
+                          }`}
+                        >
+                          <div className="flex items-center gap-2 mb-2">
+                            {result.passed ? (
+                              <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400" />
+                            ) : (
+                              <XCircle className="w-5 h-5 text-red-600 dark:text-red-400" />
+                            )}
+                            <span className={`font-semibold ${
+                              result.passed ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'
+                            }`}>
+                              टेस्ट केस {idx + 1} {result.passed ? '✓ पास' : '✗ फेल'}
+                            </span>
+                          </div>
+                          {!result.passed && (
+                            <div className="text-sm space-y-2 ml-7">
+                              {result.error && (
+                                <div>
+                                  <span className="font-medium text-red-700 dark:text-red-300">त्रुटि:</span>
+                                  <pre className="bg-red-100 dark:bg-red-900 p-2 rounded mt-1 text-red-900 dark:text-red-100 border border-red-300 dark:border-red-700">
+                                    {result.error}
+                                  </pre>
+                                </div>
+                              )}
+                              <div>
+                                <span className="font-medium text-muted-foreground">अपेक्षित आउटपुट:</span>
+                                <pre className="bg-background p-2 rounded mt-1 border">
+                                  {result.expected}
+                                </pre>
+                              </div>
+                              <div>
+                                <span className="font-medium text-muted-foreground">आपका आउटपुट:</span>
+                                <pre className="bg-background p-2 rounded mt-1 border">
+                                  {result.actual || 'कोई आउटपुट नहीं'}
+                                </pre>
+                              </div>
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                    </>
                   )}
                 </TabsContent>
               </CardContent>

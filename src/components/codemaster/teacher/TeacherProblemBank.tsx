@@ -402,35 +402,39 @@ export default function TeacherProblemBank() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>Student</TableHead>
-                  <TableHead>Language</TableHead>
-                  <TableHead>Status</TableHead>
-                  <TableHead>Score</TableHead>
-                  <TableHead>Time</TableHead>
-                  <TableHead>Submitted</TableHead>
+                  <TableHead>छात्र</TableHead>
+                  <TableHead>भाषा</TableHead>
+                  <TableHead>स्थिति</TableHead>
+                  <TableHead>स्कोर</TableHead>
+                  <TableHead>समय</TableHead>
+                  <TableHead>सबमिट किया</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {studentResults.map((result) => (
                   <TableRow key={result.id}>
                     <TableCell>
-                      {result.profiles?.full_name || result.profiles?.username || 'Unknown'}
+                      {result.profiles?.full_name || result.profiles?.username || 'अज्ञात'}
                     </TableCell>
                     <TableCell>
                       <Badge variant="outline">{result.language.toUpperCase()}</Badge>
                     </TableCell>
                     <TableCell>{getStatusBadge(result.status)}</TableCell>
                     <TableCell>
-                      {result.passed_tests}/{result.total_tests}
-                      <span className="text-xs text-muted-foreground ml-1">
-                        ({((result.passed_tests / result.total_tests) * 100).toFixed(1)}%)
-                      </span>
+                      <div className="flex flex-col">
+                        <span className="font-semibold">
+                          {Math.round((result.passed_tests / result.total_tests) * 100)}/100
+                        </span>
+                        <span className="text-xs text-muted-foreground">
+                          ({result.passed_tests}/{result.total_tests} टेस्ट पास)
+                        </span>
+                      </div>
                     </TableCell>
                     <TableCell>
                       {result.execution_time ? `${result.execution_time}ms` : 'N/A'}
                     </TableCell>
                     <TableCell className="text-sm text-muted-foreground">
-                      {new Date(result.submitted_at).toLocaleString()}
+                      {new Date(result.submitted_at).toLocaleString('hi-IN')}
                     </TableCell>
                   </TableRow>
                 ))}
