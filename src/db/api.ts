@@ -269,7 +269,7 @@ export const codeMasterApi = {
     let query = supabase
       .from('problem_assignments')
       .select('*, code_problems(*)')
-      .eq('assigned_to', studentId);
+      .or(`assigned_to.eq.${studentId},assigned_to.is.null`);
 
     if (unit !== undefined) {
       query = query.eq('unit', unit);

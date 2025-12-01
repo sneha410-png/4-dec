@@ -141,13 +141,26 @@ export default function ProblemDetail() {
     setOutput('');
     setActiveTab('output');
 
+    // Check if API key is configured
+    const apiKey = import.meta.env.VITE_JUDGE0_API_KEY;
+    if (!apiKey || apiKey === 'your_judge0_api_key_here') {
+      setOutput('⚠️ Judge0 API Key Not Configured\n\nTo run code, you need to:\n1. Get a free API key from https://rapidapi.com/judge0-official/api/judge0-ce\n2. Add it to your .env file as VITE_JUDGE0_API_KEY=your_actual_key\n3. Restart the development server\n\nFor now, you can still submit your code for grading.');
+      setIsRunning(false);
+      toast({
+        title: 'API Key Required',
+        description: 'Please configure Judge0 API key to run code',
+        variant: 'destructive'
+      });
+      return;
+    }
+
     try {
       // Call Judge0 API to execute code
       const response = await fetch('https://judge0-ce.p.rapidapi.com/submissions?base64_encoded=false&wait=true', {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
-          'X-RapidAPI-Key': import.meta.env.VITE_JUDGE0_API_KEY || '',
+          'X-RapidAPI-Key': apiKey,
           'X-RapidAPI-Host': 'judge0-ce.p.rapidapi.com'
         },
         body: JSON.stringify({
@@ -159,6 +172,17 @@ export default function ProblemDetail() {
 
       const result = await response.json();
       
+      // Check for API subscription error
+      if (result.message && result.message.includes('subscribed')) {
+        setOutput('⚠️ API Subscription Error\n\nThe Judge0 API key is not valid or not subscribed.\n\nPlease:\n1. Visit https://rapidapi.com/judge0-official/api/judge0-ce\n2. Subscribe to the free plan\n3. Copy your API key\n4. Update VITE_JUDGE0_API_KEY in .env file\n\nYou can still submit your code for teacher grading.');
+        toast({
+          title: 'API Subscription Required',
+          description: 'Please subscribe to Judge0 API on RapidAPI',
+          variant: 'destructive'
+        });
+        return;
+      }
+      
       if (result.stdout) {
         setOutput(result.stdout);
       } else if (result.stderr) {
@@ -168,14 +192,14 @@ export default function ProblemDetail() {
       } else if (result.message) {
         setOutput(`Error: ${result.message}`);
       } else {
-        setOutput('कोई आउटपुट नहीं');
+        setOutput('No output');
       }
     } catch (error) {
       console.error('Error running code:', error);
-      setOutput('Error: कोड एक्सीक्यूट करने में विफल');
+      setOutput('Error: Failed to execute code. Please check your internet connection and API configuration.');
       toast({
-        title: 'त्रुटि',
-        description: 'कोड रन करने में विफल',
+        title: 'Error',
+        description: 'Failed to run code',
         variant: 'destructive'
       });
     } finally {
@@ -186,8 +210,8 @@ export default function ProblemDetail() {
   const handleSubmit = async () => {
     if (!user) {
       toast({
-        title: 'त्रुटि',
-        description: 'कृपया सबमिट करने के लिए लॉगिन करें',
+        title: 'Error',
+        description: 'Please login to submit',
         variant: 'destructive'
       });
       return;
@@ -195,14 +219,25 @@ export default function ProblemDetail() {
 
     if (!code.trim()) {
       toast({
-        title: 'त्रुटि',
-        description: 'कृपया पहले कोड लिखें',
+        title: 'Error',
+        description: 'Please write code first',
         variant: 'destructive'
       });
       return;
     }
 
     if (!problem) return;
+
+    // Check if API key is configured
+    const apiKey = import.meta.env.VITE_JUDGE0_API_KEY;
+    if (!apiKey || apiKey === 'your_judge0_api_key_here') {
+      toast({
+        title: 'API Key Required',
+        description: 'Judge0 API key not configured. Please add it to .env file',
+        variant: 'destructive'
+      });
+      return;
+    }
 
     setIsSubmitting(true);
     setActiveTab('results');
@@ -218,7 +253,7 @@ export default function ProblemDetail() {
           method: 'POST',
           headers: {
             'Content-Type': 'application/json',
-            'X-RapidAPI-Key': import.meta.env.VITE_JUDGE0_API_KEY || '',
+            'X-RapidAPI-Key': apiKey,
             'X-RapidAPI-Host': 'judge0-ce.p.rapidapi.com'
           },
           body: JSON.stringify({
@@ -229,6 +264,18 @@ export default function ProblemDetail() {
         });
 
         const result = await response.json();
+        
+        // Check for API subscription error
+        if (result.message && result.message.includes('subscribed')) {
+          toast({
+            title: 'API Subscription Required',
+            description: 'Please subscribe to Judge0 API on RapidAPI',
+            variant: 'destructive'
+          });
+          setIsSubmitting(false);
+          return;
+        }
+
         const actualOutput = (result.stdout || '').trim();
         const expectedOutput = testCase.output.trim();
         const passed = actualOutput === expectedOutput;
@@ -279,14 +326,14 @@ export default function ProblemDetail() {
       // Show appropriate message
       if (status === 'Accepted') {
         toast({
-          title: '🎉 बधाई हो!',
-          description: `सभी टेस्ट केस पास! स्कोर: ${score}/100`,
+          title: '🎉 Congratulations!',
+          description: `All test cases passed! Score: ${score}/100`,
           duration: 5000
         });
       } else {
         toast({
-          title: 'सबमिशन रिकॉर्ड हुआ',
-          description: `${passedCount}/${problem.test_cases.length} टेस्ट केस पास | स्कोर: ${score}/100`,
+          title: 'Submission Recorded',
+          description: `${passedCount}/${problem.test_cases.length} test cases passed | Score: ${score}/100`,
           variant: 'destructive'
         });
       }
@@ -296,8 +343,8 @@ export default function ProblemDetail() {
     } catch (error) {
       console.error('Error submitting code:', error);
       toast({
-        title: 'त्रुटि',
-        description: 'कोड सबमिट करने में विफल',
+        title: 'Error',
+        description: 'Failed to submit code',
         variant: 'destructive'
       });
     } finally {
