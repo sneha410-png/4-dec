@@ -230,3 +230,82 @@ export interface UnitWithEnrollment extends Unit {
   teacher?: Profile;
   isEnrolled?: boolean;
 }
+
+// CodeMaster Platform Types
+export interface CodeProblem {
+  id: string;
+  problem_number: number;
+  title: string;
+  difficulty: 'Easy' | 'Medium' | 'Hard';
+  category: string;
+  tags: string[];
+  description: string;
+  input_format: string;
+  output_format: string;
+  constraints: string;
+  examples: Array<{ input: string; output: string; explanation?: string }>;
+  test_cases: Array<{ input: string; output: string }>;
+  solution_template_c?: string;
+  solution_template_cpp?: string;
+  solution_template_java?: string;
+  acceptance_rate: number;
+  total_submissions: number;
+  total_accepted: number;
+  created_at: string;
+}
+
+export interface CodeSubmission {
+  id: string;
+  problem_id: string;
+  user_id: string;
+  language: 'c' | 'cpp' | 'java';
+  code: string;
+  status: 'Accepted' | 'Wrong Answer' | 'Runtime Error' | 'Time Limit Exceeded' | 'Compilation Error' | 'Pending';
+  test_results: Array<{ input: string; expected: string; actual: string; passed: boolean }>;
+  passed_tests: number;
+  total_tests: number;
+  execution_time?: number;
+  memory_used?: number;
+  submitted_at: string;
+}
+
+export interface UserStats {
+  user_id: string;
+  total_solved: number;
+  easy_solved: number;
+  medium_solved: number;
+  hard_solved: number;
+  total_submissions: number;
+  acceptance_rate: number;
+  ranking?: number;
+  last_submission_at?: string;
+  updated_at: string;
+}
+
+export interface ProblemAssignment {
+  id: string;
+  problem_id: string;
+  assigned_by: string;
+  assigned_to?: string;
+  assigned_at: string;
+  due_date?: string;
+  status: 'pending' | 'submitted' | 'completed';
+}
+
+export interface UserRanking {
+  user_id: string;
+  username: string;
+  full_name?: string;
+  total_solved: number;
+  easy_solved: number;
+  medium_solved: number;
+  hard_solved: number;
+  acceptance_rate: number;
+  rank: number;
+}
+
+export interface CodeProblemWithStats extends CodeProblem {
+  solved_by?: number;
+  is_solved?: boolean;
+  is_assigned?: boolean;
+}

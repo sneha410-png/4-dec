@@ -118,3 +118,228 @@ export const assignedProblemsApi = {
     return data;
   }
 };
+
+// CodeMaster Platform API
+export const codeMasterApi = {
+  // Get all problems with optional filters
+  async getProblems(filters?: {
+    difficulty?: string;
+    category?: string;
+    search?: string;
+  }) {
+    let query = supabase
+      .from('code_problems')
+      .select('*')
+      .order('problem_number', { ascending: true });
+
+    if (filters?.difficulty) {
+      query = query.eq('difficulty', filters.difficulty);
+    }
+    if (filters?.category) {
+      query = query.eq('category', filters.category);
+    }
+    if (filters?.search) {
+      query = query.ilike('title', `%${filters.search}%`);
+    }
+
+    const { data, error } = await query;
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+  },
+
+  // Get a single problem by ID
+  async getProblem(problemId: string) {
+    const { data, error } = await supabase
+      .from('code_problems')
+      .select('*')
+      .eq('id', problemId)
+      .maybeSingle();
+
+    if (error) throw error;
+    return data;
+  },
+
+  // Get a problem by problem number
+  async getProblemByNumber(problemNumber: number) {
+    const { data, error } = await supabase
+      .from('code_problems')
+      .select('*')
+      .eq('problem_number', problemNumber)
+      .maybeSingle();
+
+    if (error) throw error;
+    return data;
+  },
+
+  // Submit a solution
+  async submitSolution(submission: {
+    problem_id: string;
+    user_id: string;
+    language: 'c' | 'cpp' | 'java';
+    code: string;
+    status: string;
+    test_results: any[];
+    passed_tests: number;
+    total_tests: number;
+    execution_time?: number;
+    memory_used?: number;
+  }) {
+    const { data, error } = await supabase
+      .from('code_submissions')
+      .insert(submission)
+      .select()
+      .maybeSingle();
+
+    if (error) throw error;
+    return data;
+  },
+
+  // Get user submissions for a problem
+  async getUserSubmissions(userId: string, problemId: string) {
+    const { data, error } = await supabase
+      .from('code_submissions')
+      .select('*')
+      .eq('user_id', userId)
+      .eq('problem_id', problemId)
+      .order('submitted_at', { ascending: false });
+
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+  },
+
+  // Get all user submissions
+  async getAllUserSubmissions(userId: string) {
+    const { data, error } = await supabase
+      .from('code_submissions')
+      .select('*, code_problems(*)')
+      .eq('user_id', userId)
+      .order('submitted_at', { ascending: false });
+
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+  },
+
+  // Get user stats
+  async getUserStats(userId: string) {
+    const { data, error } = await supabase
+      .from('user_stats')
+      .select('*')
+      .eq('user_id', userId)
+      .maybeSingle();
+
+    if (error) throw error;
+    return data;
+  },
+
+  // Get leaderboard
+  async getLeaderboard(limit: number = 100) {
+    const { data, error } = await supabase
+      .from('user_rankings_view')
+      .select('*')
+      .order('rank', { ascending: true })
+      .limit(limit);
+
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+  },
+
+  // Assign problem to students
+  async assignProblem(assignment: {
+    problem_id: string;
+    assigned_by: string;
+    assigned_to?: string;
+    due_date?: string;
+  }) {
+    const { data, error } = await supabase
+      .from('problem_assignments')
+      .insert(assignment)
+      .select()
+      .maybeSingle();
+
+    if (error) throw error;
+    return data;
+  },
+
+  // Get assigned problems for a student
+  async getStudentAssignments(studentId: string) {
+    const { data, error } = await supabase
+      .from('problem_assignments')
+      .select('*, code_problems(*)')
+      .eq('assigned_to', studentId)
+      .order('assigned_at', { ascending: false });
+
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+  },
+
+  // Get assignments created by teacher
+  async getTeacherAssignments(teacherId: string) {
+    const { data, error } = await supabase
+      .from('problem_assignments')
+      .select('*, code_problems(*)')
+      .eq('assigned_by', teacherId)
+      .order('assigned_at', { ascending: false });
+
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+  },
+
+  // Get student results for a problem (for teacher view)
+  async getStudentResults(problemId: string) {
+    const { data, error } = await supabase
+      .from('code_submissions')
+      .select('*, profiles(username, full_name)')
+      .eq('problem_id', problemId)
+      .order('submitted_at', { ascending: false });
+
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+  },
+
+  // Get all categories
+  async getCategories() {
+    const { data, error } = await supabase
+      .from('code_problems')
+      .select('category')
+      .order('category', { ascending: true });
+
+    if (error) throw error;
+    const categories = Array.isArray(data) ? [...new Set(data.map(d => d.category))] : [];
+    return categories;
+  },
+
+  // Create a new problem (for teachers)
+  async createProblem(problem: Partial<any>) {
+    const { data, error } = await supabase
+      .from('code_problems')
+      .insert(problem)
+      .select()
+      .maybeSingle();
+
+    if (error) throw error;
+    return data;
+  },
+
+  // Update a problem
+  async updateProblem(problemId: string, updates: Partial<any>) {
+    const { data, error } = await supabase
+      .from('code_problems')
+      .update(updates)
+      .eq('id', problemId)
+      .select()
+      .maybeSingle();
+
+    if (error) throw error;
+    return data;
+  },
+
+  // Delete a problem
+  async deleteProblem(problemId: string) {
+    const { error } = await supabase
+      .from('code_problems')
+      .delete()
+      .eq('id', problemId);
+
+    if (error) throw error;
+  }
+};

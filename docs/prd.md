@@ -3,50 +3,54 @@
 ## 1. Website Overview
 
 ### 1.1 Website Name
-Fusion
-
+Fusion\n
 ### 1.2 Website Description
-Fusion is a comprehensive student-teacher learning platform that integrates study materials, assignments, quizzes, coding practice, announcements, and chat systems into one unified educational environment with complete performance tracking and record management. The platform features a course-based structure with unit organization for streamlined content delivery.
-
-### 1.3 Core Positioning\nAn all-in-one educational platform designed to streamline the learning and teaching experience by combining essential academic tools with comprehensive student performance tracking in a modern, accessible interface.
+Fusion is a comprehensive student-teacher learning platform that integrates study materials, assignments, quizzes, coding practice, announcements, and chat systems into one unified educational environment with complete performance tracking and record management. The platform features a course-based structure with unit organization for streamlined content delivery, and includes an integrated LeetCode-style coding practice platform.\n
+### 1.3 Core Positioning
+An all-in-one educational platform designed to streamline the learning and teaching experience by combining essential academic tools with comprehensive student performance tracking in a modern, accessible interface.
 
 ## 2. Main Features
-\n### 2.1 User Authentication
+
+### 2.1 User Authentication
 **Direct Dashboard Access:**
 - Remove separate login/signup pages
 - Users land directly on their respective dashboards (Student Dashboard or Teacher Dashboard)
 - Role-based dashboard display based on user session
-\n### 2.2 Home Page\n- Hero section with headline: 'Study. Practice. Grow — All in One Place.'
+- User account features including profile management, password reset, and account settings
+
+### 2.2 Home Page
+- Hero section with headline: 'Study. Practice. Grow — All in One Place.'
 - Subheadline explaining platform capabilities
 - Call-to-action buttons: Get Started and Explore Features
 - Hero illustration showcasing students studying and coding
 - Features showcase section with 4 cards:
   - Study Materials: Download notes, PDFs, videos, and teacher uploads
-  - Assignments: Submit work, track marks, view feedback\n  - MCQ Quizzes: Attempt timed quizzes with instant scoring
+  - Assignments: Submit work, track marks, view feedback
+  - MCQ Quizzes: Attempt timed quizzes with instant scoring
   - Coding Practice: Solve teacher-assigned problems with code submission and grading
-
-### 2.3 Course Selection Page
+\n### 2.3 Course Selection Page
 **After Login Interface (Both Student and Teacher):**
-- Display two course cards:
-  - C Programming\n  - C++ Programming
+- Display two course cards:\n  - C Programming\n  - C++ Programming
 - Each course card shows:
   - Course name and icon
   - Brief description
   - Click to enter course dashboard
-- Clean card-based layout with visual separation\n- User can select one course to proceed to respective dashboard
+- Clean card-based layout with visual separation
+- User can select one course to proceed to respective dashboard
 
 ### 2.4 Course Dashboard Structure
 **After Selecting Course (C or C++):**
-- Display 4 unit cards:\n  - Unit 1
-  - Unit 2
+- Display 4 unit cards:
+  - Unit 1\n  - Unit 2
   - Unit 3
   - Unit 4
 - Each unit contains identical features:
   - Study Materials
-  - Assignments\n  - MCQ Quizzes
+  - Assignments
+  - MCQ Quizzes
   - Coding Practice
-  - Announcements\n  - Chat
-- Unit navigation for easy switching between units
+  - Announcements
+  - Chat\n- Unit navigation for easy switching between units
 - All content and activities are organized within respective units
 
 ### 2.5 Student Dashboard (Within Selected Course and Unit)
@@ -61,38 +65,35 @@ Fusion is a comprehensive student-teacher learning platform that integrates stud
   - View all assignments posted for current unit
   - Download assignment files and attachments
   - Assignment submission interface with file upload
-  - Submission status tracking (submitted/pending/late)
+  - Submission status tracking (submitted/pending/pending/late)
   - View grades and feedback after teacher evaluation
 - Marks and feedback display for all submissions
 - MCQ quizzes interface with attempt and submission functionality for current unit
-- **Coding practice problems with integrated application:**
-  - Access coding practice through embedded application: https://medo.dev/projects/app-7x22nlwpk54x
-  - View assigned coding questions from teacher
-  - Notification display:'Coding Practice Question Assigned by Teacher'
-  - Submit code solutions through integrated interface
-  - View test case results and marks awarded
-  - Marks calculated based on number of test cases passed\n- **Personal Performance Record:**
+- **Integrated Coding Practice Platform (LeetCode-style):**
+  - Access through dedicated coding section in student dashboard
+  - View assigned coding problems from teacher
+  - Complete coding interface with problem-solving capabilities
+- **Personal Performance Record:**
   - Overall grade summary per course
   - Assignment scores and submission history
   - Quiz results with date and score
-  - Coding practice scores with marks awarded displayed in coding section dashboard
+  - Coding practice scores with detailed performance metrics
   - Progress charts and analytics
   - **Download performance report with format selection:**
     - PDF format option
     - Excel format option
     - Report includes all performance data (assignments, quizzes, coding practice)
 - Announcements feed for current unit
-- Messaging system for current unit\n- Clean sidebar navigation with unit switcher
-
-### 2.6 Teacher Dashboard (Within Selected Course and Unit)
+- Messaging system for current unit
+- Clean sidebar navigation with unit switcher
+\n### 2.6 Teacher Dashboard (Within Selected Course and Unit)
 - Teacher profile and course information management
 - Current course and unit indicator
 - **Study Materials Upload:**
   - File upload functionality (PDF, images, videos) for current unit
   - Uploaded materials automatically displayed on student side within current unit
   - Students can view and download all uploaded materials
-  - Material management (edit, delete, reorder)
-- **Assignment Management:**
+  - Material management (edit, delete, reorder)\n- **Assignment Management:**
   - Assignment posting with title, description, deadline, and file attachments for current unit
   - Posted assignments automatically displayed on student side within current unit
   - Students can view assignment details and download attached files
@@ -102,25 +103,28 @@ Fusion is a comprehensive student-teacher learning platform that integrates stud
   - Maintain submission records for each student
 - MCQ quiz creation and management system for current unit
 - **Quiz Management:**
-  - View student quiz attempts
-  - Track quiz scores automatically
+  - View student quiz attempts\n  - Track quiz scores automatically
   - Display total number of questions in each quiz
-  - Maintain quiz performance records per student\n- **Coding Practice Management:**
-  - **Question List Display:**
-    - Display complete list of all coding questions in teacher dashboard
-    - Each question shows title and brief description
-    - Click on any question to assign it to students
-    - Assignment action: Question gets automatically assigned to all students with notification'Coding Practice Question Assigned by Teacher'
-  - Problem creation form with fields:
-    - Problem Title\n    - Problem Description
-    - Test Case Input/Output Editor (for defining expected inputs and outputs)
-  - **Automatic Scoring System:**
-    - Score students based on number of test cases passed\n    - Calculate marks: (Test Cases Passed / Total Test Cases) × 100
-    - Final result automatically displayed in coding section dashboard
-    - Marks awarded shown in student's coding dashboard
-  - View student code submissions
-  - View test case execution results\n  - Provide feedback on submissions
-  - Track completion status\n  - Maintain coding performance records
+  - Maintain quiz performance records per student
+- **Coding Practice Management:**
+  - Access to100pre-loaded coding questions (80+ from LeetCode-style problems)
+  - Question list display with filtering and search capabilities
+  - Each question shows:
+    - Problem title
+    - Difficulty level (Easy/Medium/Hard)
+    - Topic tags
+    - Assignment status
+  - Click on any question to assign it to students
+  - Assignment triggers notification to all students\n  - **View Student Coding Results:**
+    - Complete submission history for each student
+    - Test case pass/fail details
+    - Execution time and memory usage
+    - Code submissions with syntax highlighting
+    - Marks and performance metrics
+  - **Export Student Coding Performance:**
+    - PDF format option: Formatted report with student coding results
+    - Excel format option: Spreadsheet with detailed coding performance data
+    - Export includes submission history, marks, test case results, and completion status
 - **Student Performance Records:**
   - Individual student performance dashboard
   - Complete submission history per student
@@ -132,9 +136,9 @@ Fusion is a comprehensive student-teacher learning platform that integrates stud
 - Announcement posting for current unit
 - Student chat interface for current unit
 - Organized sidebar navigation with unit switcher
-- **Content Management:** All uploaded materials (study materials, assignments, quizzes, coding problems) are automatically displayed on the student side within the respective units and students can interact with them\n
-### 2.7 MCQ Quiz System
-**Teacher Interface:**\n- Quiz creation page for current unit
+\n### 2.7 MCQ Quiz System
+**Teacher Interface:**
+- Quiz creation page for current unit
 - MCQ question addition\n- Time limit configuration
 - Correct answer selection
 - Display total number of questions in quiz overview
@@ -150,45 +154,149 @@ Fusion is a comprehensive student-teacher learning platform that integrates stud
 - Correct/incorrect answer highlighting
 - Quiz history and scores
 
-### 2.8 Coding Practice Section
-**Teacher Interface:**
-- **Question List Management:**
-  - Display all coding questions in a list view
-  - Each question card shows:
-    - Problem Title
-    - Problem Description preview
-    - Number of test cases
-    - Assignment status\n  - Click on question to assign to students
-  - Assignment triggers notification to all students: 'Coding Practice Question Assigned by Teacher'
-- **Create Coding Question Page:**
-  - Problem Title field
-  - Problem Description field\n  - Test Case Input/Output Editor:\n    - Add multiple test cases\n    - Define input for each test case
-    - Define expected output for each test case
-    - Mark test cases as sample (visible to students) or hidden\n  - Save and publish functionality
-- **Automatic Scoring and Results:**
-  - System automatically scores based on test cases passed
-  - Scoring formula: (Test Cases Passed / Total Test Cases) × 100\n  - Final result displayed in coding section dashboard
-  - Marks awarded shown to both teacher and student
-- View all student submissions
-- View test case execution results for each submission
-- Provide feedback and comments on student code
-- Track completion status per student
-- Maintain coding performance records
+### 2.8 Integrated Coding Practice Platform (LeetCode-Style Clone)
+\n**Platform Name:** CodeMaster (integrated within Fusion)
 
-**Student Interface:**
-- **Integrated Coding Application:**
-  - Embed the coding practice application from https://medo.dev/projects/app-7x22nlwpk54x
-  - Application provides complete coding interface with problem solving capabilities
-  - Students can access all assigned coding problems through this integrated application
-  - Notification display when new question is assigned: 'Coding Practice Question Assigned by Teacher'
-- **Coding Dashboard:**
-  - View marks awarded for each submission
-  - Marks calculated based on test cases passed
-  - Final result displayed with score breakdown
-  - Test case pass/fail status for each submission
-- View submission history with timestamps and scores
-- Track problem completion status
-\n### 2.9 Assignment System
+**Core Features:**
+\n#### 2.8.1 Student Coding Interface
+- **Problem List View:**
+  - Display assigned problems from teacher
+  - Filter by difficulty (Easy/Medium/Hard)
+  - Filter by topic tags
+  - Show completion status for each problem
+  - Display acceptance rate and difficulty rating
+\n- **Problem Solving Interface:**
+  - Split-panel layout:\n    - Left panel: Problem description with examples and constraints
+    - Right panel: Code editor with language selection
+  - **Online Code Editor:**
+    - Monaco Editor integration for professional coding experience
+    - Syntax highlighting for C, C++, and Java
+    - Auto-completion and code formatting
+    - Line numbers and code folding
+    - Theme selection (light/dark mode)
+  - **Language Support:**
+    - C\n    - C++
+    - Java
+  - **Test Case Validation:**\n    - Sample test cases visible to students
+    - Run code against sample test cases before submission
+    - View input, expected output, and actual output
+    - Hidden test cases executed upon final submission
+  - **Code Submission:**
+    - Submit button to run against all test cases
+    - Real-time execution status display
+    - Results showing:\n      - Test cases passed/failed
+      - Execution time
+      - Memory usage
+      - Error messages (if any)
+    - Automatic scoring based on test cases passed
+
+- **Submission History:**
+  - View all previous submissions for each problem
+  - Timestamp for each submission
+  - Status (Accepted/Wrong Answer/Time Limit Exceeded/Runtime Error)
+  - Code view for each submission
+  - Performance metrics (time and memory)\n\n- **User Ranking System:**
+  - Global leaderboard showing top performers
+  - Ranking based on:\n    - Number of problems solved
+    - Acceptance rate
+    - Average execution time
+  - Class-specific leaderboard
+  - Personal ranking display on profile
+  - Achievement badges for milestones
+
+- **User Account Features:**
+  - Profile page with:\n    - User statistics (problems solved, acceptance rate)\n    - Submission calendar showing daily activity
+    - Progress charts by difficulty level
+    - Language preference settings
+  - Account settings:\n    - Profile picture upload
+    - Display name customization
+    - Email and password management
+    - Notification preferences
+
+#### 2.8.2 Teacher Coding Dashboard
+- **Pre-loaded Question Bank:**
+  - 100 coding questions available for assignment
+  - 80+ questions inspired by LeetCode-style problems
+  - Questions categorized by:\n    - Difficulty: Easy (30questions), Medium (50 questions), Hard (20 questions)
+    - Topics: Arrays, Strings, Linked Lists, Trees, Graphs, Dynamic Programming, Sorting, Searching, etc.
+  - Each question includes:
+    - Problem title
+    - Problem description with examples
+    - Input/output format
+    - Constraints\n    - Multiple test cases (sample and hidden)
+    - Expected time and space complexity
+\n- **Question List Interface:**
+  - Grid or list view of all100 questions
+  - Search functionality by title or topic
+  - Filter by difficulty level
+  - Filter by topic tags
+  - Sort by difficulty, topic, or assignment status
+  - Each question card displays:
+    - Question number and title
+    - Difficulty badge
+    - Topic tags
+    - Assignment status (Assigned/Not Assigned)
+    - Number of students who solved it
+    - Average acceptance rate
+\n- **Question Assignment:**
+  - Click on any question to view full details
+  - Assign button to assign question to all students in current unit
+  - Assignment triggers notification:'New Coding Problem Assigned by Teacher'
+  - Set deadline for problem completion (optional)
+  - Assign multiple questions at once
+  - Unassign functionality
+
+- **Student Results Dashboard:**
+  - View results for each assigned question
+  - Student-wise performance table showing:
+    - Student name
+    - Submission status (Submitted/Not Submitted)
+    - Test cases passed/total test cases
+    - Marks (calculated as: test_cases_passed / total_test_cases × 100)
+    - Execution time
+    - Memory usage
+    - Submission timestamp
+    - Number of attempts
+  - Click on student name to view detailed submission:\n    - Complete code submission\n    - Test case results breakdown
+    - Execution logs
+    - Provide feedback and comments
+  - Class-wide statistics:
+    - Average marks\n    - Acceptance rate
+    - Most common errors
+    - Time distribution chart
+
+- **Export Functionality:**
+  - **Export Student Coding Results:**
+    - PDF format:\n      - Formatted report with student coding performance
+      - Includes charts and tables
+      - Summary statistics
+      - Individual student breakdowns
+    - Excel format:\n      - Spreadsheet with detailed data
+      - Columns: Student Name, Problem Title, Marks, Test Cases Passed, Execution Time, Memory Usage, Submission Date, Status
+      - Separate sheets for each assigned problem
+      - Summary sheet with overall performance
+  - Export options:
+    - Export all students for selected problem
+    - Export all problems for selected student
+    - Export entire class performance
+    - Date range filtering
+
+#### 2.8.3 Code Execution Engine
+- **Judge0 API Integration:**
+  - Secure code execution in isolated environment
+  - Support for C, C++, and Java\n  - Execution flow:\n    1. Student writes code and clicks Submit
+    2. Code sent to Judge0 API with test cases
+    3. Judge0 executes code securely\n    4. Returns execution output, time, and memory usage
+    5. Backend compares output with expected results
+    6. Marks calculated: (Test Cases Passed / Total Test Cases) × 100
+    7. Results saved and displayed to student
+  - Error handling for:
+    - Compilation errors
+    - Runtime errors\n    - Time limit exceeded
+    - Memory limit exceeded
+  - Execution limits:
+    - Time limit: 2 seconds per test case
+    - Memory limit: 256 MB\n\n### 2.9 Assignment System
 **Teacher Interface:**
 - Assignment creation with title, description, deadline, and file attachments for current unit
 - Uploaded assignments automatically displayed on student side within current unit
@@ -203,8 +311,7 @@ Fusion is a comprehensive student-teacher learning platform that integrates stud
 - View all posted assignments with details
 - Download assignment files and attachments provided by teacher
 - Submit assignments with file upload
-- Track submission status
-- View grades and feedback
+- Track submission status\n- View grades and feedback
 - Assignment history and performance\n
 ### 2.10 Communication Features
 - Teacher announcement broadcasting system for current unit
@@ -215,9 +322,10 @@ Fusion is a comprehensive student-teacher learning platform that integrates stud
 - Personal dashboard showing overall performance per course
 - Assignment grades and history
 - Quiz scores and attempts
-- Coding practice scores with marks awarded displayed in coding section dashboard
+- Coding practice scores with detailed metrics from CodeMaster platform
 - Visual charts and progress indicators
-- **Download performance report with format selection:**\n  - PDF format option: Generates formatted PDF report with charts and tables
+- **Download performance report with format selection:**
+  - PDF format option: Generates formatted PDF report with charts and tables
   - Excel format option: Generates spreadsheet with detailed performance data
   - Report includes all academic records (assignments, quizzes, coding practice)
 \n**For Teachers:**
@@ -225,79 +333,81 @@ Fusion is a comprehensive student-teacher learning platform that integrates stud
 - Complete academic records per student
 - Class-wide performance analytics
 - Submission tracking across all activities
-- Grade book with filtering and sorting\n- **Export student records with format selection:**
-  - PDF format option: Generates formatted PDF report for selected student
+- Grade book with filtering and sorting\n- **Export student records with format selection:**\n  - PDF format option: Generates formatted PDF report for selected student
   - Excel format option: Generates spreadsheet with complete student data
   - Export includes all performance metrics and submission history
-- Performance comparison tools
-
-### 2.12 Additional Features
-- Search functionality\n- Filter options\n- Dark/Light mode toggle
+- Performance comparison tools\n\n### 2.12 Additional Features
+- Search functionality
+- Filter options
+- Dark/Light mode toggle
 - Notifications panel
 - Deadline countdown timers
 - Analytics dashboard for administrators
-\n### 2.13 Code Execution Engine Integration
-**Judge0 API Integration:**
-- Integrate Judge0 API for secure code execution
-- **Execution Flow:**
-  1. Student writes code in Monaco editor and clicks Submit
-  2. Backend sends code and test cases to Judge0 API
-  3. Judge0 executes code securely in isolated environment\n  4. Judge0 returns execution output and status
-  5. Backend compares actual output with expected output for each test case
-  6. Marks are automatically assigned based on number of test cases passed: (Test Cases Passed / Total Test Cases) × 100
-  7. Submission details (code, results, marks) are saved in database
-  8. Results are displayed to student in coding dashboard with marks awarded
-- Support for multiple programming languages (C, C++, Python, Java, etc.)
-- Execution time and memory usage tracking
-- Error handling and timeout management
-\n### 2.14 Database Requirements
+\n### 2.13 Database Requirements
 **Database Schema:**
-- coding_problems table:\n  - problem_id\n  - title
+\n- **coding_problems table:**
+  - problem_id\n  - title
   - description
+  - difficulty (Easy/Medium/Hard)
+  - topic_tags
+  - sample_test_cases\n  - hidden_test_cases
+  - time_limit
+  - memory_limit
+  - created_at
+\n- **problem_assignments table:**
+  - assignment_id
+  - problem_id
   - unit_id
   - course_id
-  - created_by (teacher_id)
-  - created_at
-  - is_assigned (boolean)
-- test_cases table:
-  - test_case_id
-  - problem_id
-  - input\n  - expected_output
-  - is_sample (boolean: true for visible, false for hidden)
-- student_submissions table:
+  - assigned_by (teacher_id)
+  - assigned_at
+  - deadline
+\n- **student_submissions table:**
   - submission_id
   - problem_id
   - student_id
-  - code
-  - language
-  - submission_time\n  - execution_status
+  - code\n  - language (C/C++/Java)
+  - submission_time
+  - execution_status
   - test_cases_passed
   - total_test_cases
   - marks (calculated as: test_cases_passed / total_test_cases × 100)
-  - feedback
-\n## 3. Design Style
+  - execution_time
+  - memory_used
+  - error_message
+\n- **user_rankings table:**
+  - user_id
+  - problems_solved
+  - acceptance_rate
+  - average_execution_time
+  - rank_score
+  - last_updated
+
+##3. Design Style
 
 ### 3.1 Color Scheme
 - Primary colors: Indigo and Purple for main interface elements and navigation
 - Accent colors: Teal for interactive elements, Yellow for highlights and notifications
 - Background: White base with Soft Grey sections for visual separation
-- Success indicator: Green for passed test cases and positive feedback
+- Success indicator: Green for passed test cases and accepted submissions
 - Error indicator: Red for failed test cases and errors
 - Warning indicator: Orange for warnings and pending actions
+- Difficulty badges: Green (Easy), Orange (Medium), Red (Hard)
 
 ### 3.2 Typography
 - Font families: Poppins, Inter, or Nunito for clean readability
-- Monospace font (e.g., Fira Code, Monaco, Consolas) for code editor and output display
+- Monospace font (Fira Code, Monaco, or Consolas) for code editor and output display
 \n### 3.3 Visual Elements
 - Rounded card components with soft drop shadows for depth
 - Smooth spacing and consistent padding throughout interface
 - Rounded edges on buttons and containers
 - Minimal and clean UI approach avoiding visual clutter
 - Split-panel layout for coding problems (description on left, editor on right)
-- Clear visual indicators for test case results (pass/fail badges)
-- Download icons and buttons with clear visual indicators
-- Question list cards with click-to-assign functionality
-- Marks display badges in coding dashboard
+- Clear visual indicators for test case results with color-coded badges
+- Progress bars for submission history and performance metrics
+- Achievement badges and ranking displays with icons
+- Question cards with difficulty badges and topic tags
+- Export buttons with clear PDF and Excel icons
 
 ### 3.4 Layout Style
 - Modern dashboard-style layout with card-based organization
@@ -305,5 +415,6 @@ Fusion is a comprehensive student-teacher learning platform that integrates stud
 - Sidebar navigation for easy access to main sections and unit switching
 - Professional appearance similar to enterprise dashboards
 - LeetCode-inspired coding interface with clean separation of problem description and code editor
-- Clear visual hierarchy in output panel showing test results, marks awarded, and execution details
-- Question list view with grid or list layout for easy browsing and assignment
+- Leaderboard display with ranking tables and user statistics
+- Question bank grid layout with filtering sidebar
+- Student results table with sortable columns and export options
