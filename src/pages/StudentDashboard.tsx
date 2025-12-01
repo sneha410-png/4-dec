@@ -13,7 +13,7 @@ import QuizzesView from '@/components/dashboard/QuizzesView';
 import AnnouncementsView from '@/components/dashboard/AnnouncementsView';
 import MessagesView from '@/components/dashboard/MessagesView';
 import PerformanceView from '@/components/dashboard/PerformanceView';
-import StudentCodingProblems from '@/components/coding/StudentCodingProblems';
+import ProblemList from '@/components/codemaster/ProblemList';
 import type { Profile } from '@/types/types';
 
 export default function StudentDashboard() {
@@ -132,7 +132,7 @@ export default function StudentDashboard() {
           </TabsContent>
 
           <TabsContent value="coding">
-            <StudentCodingProblems />
+            <ProblemList />
           </TabsContent>
 
           <TabsContent value="performance">

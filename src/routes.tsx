@@ -4,6 +4,9 @@ import Login from './pages/Login';
 import QuizAttempt from './pages/QuizAttempt';
 import UnitSelection from './pages/UnitSelection';
 import SolveCodingProblem from './pages/SolveCodingProblem';
+import ProblemList from './components/codemaster/ProblemList';
+import ProblemDetail from './components/codemaster/ProblemDetail';
+import TeacherProblemBank from './components/codemaster/teacher/TeacherProblemBank';
 import type { ReactNode } from 'react';
 
 export interface RouteConfig {
@@ -42,6 +45,24 @@ const routes: RouteConfig[] = [
     name: 'Solve Coding Problem',
     path: '/coding/:id',
     element: <SolveCodingProblem />,
+    visible: false
+  },
+  {
+    name: 'CodeMaster',
+    path: '/codemaster',
+    element: <ProblemList />,
+    visible: true
+  },
+  {
+    name: 'Problem Detail',
+    path: '/codemaster/problem/:problemId',
+    element: <ProblemDetail />,
+    visible: false
+  },
+  {
+    name: 'Teacher Problem Bank',
+    path: '/codemaster/teacher',
+    element: <TeacherProblemBank />,
     visible: false
   },
   {

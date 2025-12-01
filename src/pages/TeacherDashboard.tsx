@@ -13,9 +13,7 @@ import QuizzesManage from '@/components/dashboard/QuizzesManage';
 import AnnouncementsManage from '@/components/dashboard/AnnouncementsManage';
 import MessagesView from '@/components/dashboard/MessagesView';
 import StudentPerformance from '@/components/dashboard/StudentPerformance';
-import CreateCodingProblem from '@/components/coding/CreateCodingProblem';
-import GradeSubmissions from '@/components/coding/GradeSubmissions';
-import CodingSubmissionsView from '@/components/dashboard/CodingSubmissionsView';
+import TeacherProblemBank from '@/components/codemaster/teacher/TeacherProblemBank';
 import type { Profile } from '@/types/types';
 
 export default function TeacherDashboard() {
@@ -132,11 +130,7 @@ export default function TeacherDashboard() {
           </TabsContent>
 
           <TabsContent value="coding">
-            <div className="space-y-6">
-              <CreateCodingProblem />
-              <CodingSubmissionsView />
-              <GradeSubmissions />
-            </div>
+            <TeacherProblemBank />
           </TabsContent>
 
           <TabsContent value="performance">

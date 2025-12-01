@@ -1,0 +1,548 @@
+import { useEffect, useState } from 'react';
+import { useParams, useNavigate } from 'react-router-dom';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Textarea } from '@/components/ui/textarea';
+import { ArrowLeft, Play, Send, CheckCircle2, XCircle, Clock, Code2 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
+import { useAuth } from 'miaoda-auth-react';
+import { codeMasterApi } from '@/db/api';
+import type { CodeProblem, CodeSubmission } from '@/types/types';
+import Editor from '@monaco-editor/react';
+
+const LANGUAGE_IDS: Record<string, number> = {
+  c: 50,
+  cpp: 54,
+  java: 62
+};
+
+const DEFAULT_CODE_TEMPLATES = {
+  c: `#include <stdio.h>
+
+int main() {
+    // Your code here
+    return 0;
+}`,
+  cpp: `#include <iostream>
+using namespace std;
+
+int main() {
+    // Your code here
+    return 0;
+}`,
+  java: `import java.util.*;
+
+public class Main {
+    public static void main(String[] args) {
+        // Your code here
+    }
+}`
+};
+
+export default function ProblemDetail() {
+  const { problemId } = useParams<{ problemId: string }>();
+  const navigate = useNavigate();
+  const { toast } = useToast();
+  const { user } = useAuth();
+
+  const [problem, setProblem] = useState<CodeProblem | null>(null);
+  const [loading, setLoading] = useState(true);
+  const [code, setCode] = useState('');
+  const [language, setLanguage] = useState<'c' | 'cpp' | 'java'>('cpp');
+  const [customInput, setCustomInput] = useState('');
+  const [output, setOutput] = useState('');
+  const [isRunning, setIsRunning] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [testResults, setTestResults] = useState<any[]>([]);
+  const [submissions, setSubmissions] = useState<CodeSubmission[]>([]);
+  const [activeTab, setActiveTab] = useState('description');
+
+  useEffect(() => {
+    if (problemId) {
+      fetchProblem();
+      if (user) {
+        fetchSubmissions();
+      }
+    }
+  }, [problemId, user]);
+
+  useEffect(() => {
+    // Set default code template when language changes
+    if (problem) {
+      const template = problem[`solution_template_${language}` as keyof CodeProblem] as string;
+      setCode(template || DEFAULT_CODE_TEMPLATES[language]);
+    } else {
+      setCode(DEFAULT_CODE_TEMPLATES[language]);
+    }
+  }, [language, problem]);
+
+  const fetchProblem = async () => {
+    if (!problemId) return;
+    try {
+      const data = await codeMasterApi.getProblem(problemId);
+      setProblem(data);
+      const template = data[`solution_template_${language}` as keyof CodeProblem] as string;
+      setCode(template || DEFAULT_CODE_TEMPLATES[language]);
+    } catch (error) {
+      console.error('Error fetching problem:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to load problem',
+        variant: 'destructive'
+      });
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchSubmissions = async () => {
+    if (!user || !problemId) return;
+    try {
+      const data = await codeMasterApi.getUserSubmissions(user.id, problemId);
+      setSubmissions(data);
+    } catch (error) {
+      console.error('Error fetching submissions:', error);
+    }
+  };
+
+  const handleRun = async () => {
+    if (!code.trim()) {
+      toast({
+        title: 'Error',
+        description: 'Please write some code first',
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    setIsRunning(true);
+    setOutput('');
+    setActiveTab('output');
+
+    try {
+      // Call Judge0 API to execute code
+      const response = await fetch('https://judge0-ce.p.rapidapi.com/submissions?base64_encoded=false&wait=true', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-RapidAPI-Key': import.meta.env.VITE_JUDGE0_API_KEY || '',
+          'X-RapidAPI-Host': 'judge0-ce.p.rapidapi.com'
+        },
+        body: JSON.stringify({
+          source_code: code,
+          language_id: LANGUAGE_IDS[language],
+          stdin: customInput
+        })
+      });
+
+      const result = await response.json();
+      
+      if (result.stdout) {
+        setOutput(result.stdout);
+      } else if (result.stderr) {
+        setOutput(`Error:\n${result.stderr}`);
+      } else if (result.compile_output) {
+        setOutput(`Compilation Error:\n${result.compile_output}`);
+      } else {
+        setOutput('No output');
+      }
+    } catch (error) {
+      console.error('Error running code:', error);
+      setOutput('Error: Failed to execute code');
+      toast({
+        title: 'Error',
+        description: 'Failed to run code',
+        variant: 'destructive'
+      });
+    } finally {
+      setIsRunning(false);
+    }
+  };
+
+  const handleSubmit = async () => {
+    if (!user) {
+      toast({
+        title: 'Error',
+        description: 'Please login to submit',
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    if (!code.trim()) {
+      toast({
+        title: 'Error',
+        description: 'Please write some code first',
+        variant: 'destructive'
+      });
+      return;
+    }
+
+    if (!problem) return;
+
+    setIsSubmitting(true);
+    setActiveTab('results');
+    setTestResults([]);
+
+    try {
+      const results = [];
+      let passedCount = 0;
+
+      // Run all test cases
+      for (const testCase of problem.test_cases) {
+        const response = await fetch('https://judge0-ce.p.rapidapi.com/submissions?base64_encoded=false&wait=true', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-RapidAPI-Key': import.meta.env.VITE_JUDGE0_API_KEY || '',
+            'X-RapidAPI-Host': 'judge0-ce.p.rapidapi.com'
+          },
+          body: JSON.stringify({
+            source_code: code,
+            language_id: LANGUAGE_IDS[language],
+            stdin: testCase.input
+          })
+        });
+
+        const result = await response.json();
+        const actualOutput = (result.stdout || '').trim();
+        const expectedOutput = testCase.output.trim();
+        const passed = actualOutput === expectedOutput;
+
+        if (passed) passedCount++;
+
+        results.push({
+          input: testCase.input,
+          expected: expectedOutput,
+          actual: actualOutput,
+          passed,
+          error: result.stderr || result.compile_output
+        });
+      }
+
+      setTestResults(results);
+
+      // Determine status
+      let status: CodeSubmission['status'] = 'Wrong Answer';
+      if (passedCount === problem.test_cases.length) {
+        status = 'Accepted';
+      } else if (results.some(r => r.error)) {
+        status = results.some(r => r.error?.includes('Compilation')) ? 'Compilation Error' : 'Runtime Error';
+      }
+
+      // Save submission
+      await codeMasterApi.submitSolution({
+        problem_id: problem.id,
+        user_id: user.id,
+        language,
+        code,
+        status,
+        test_results: results,
+        passed_tests: passedCount,
+        total_tests: problem.test_cases.length
+      });
+
+      toast({
+        title: status === 'Accepted' ? 'Success!' : 'Submission Recorded',
+        description: `${passedCount}/${problem.test_cases.length} test cases passed`,
+        variant: status === 'Accepted' ? 'default' : 'destructive'
+      });
+
+      // Refresh submissions
+      fetchSubmissions();
+    } catch (error) {
+      console.error('Error submitting code:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to submit code',
+        variant: 'destructive'
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const getDifficultyColor = (difficulty: string) => {
+    switch (difficulty) {
+      case 'Easy':
+        return 'default';
+      case 'Medium':
+        return 'secondary';
+      case 'Hard':
+        return 'destructive';
+      default:
+        return 'outline';
+    }
+  };
+
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center h-96">
+        <div className="text-center">
+          <Code2 className="w-12 h-12 mx-auto mb-4 animate-pulse text-primary" />
+          <p className="text-muted-foreground">Loading problem...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!problem) {
+    return (
+      <div className="text-center py-12">
+        <p className="text-muted-foreground">Problem not found</p>
+        <Button onClick={() => navigate('/codemaster')} className="mt-4">
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Back to Problems
+        </Button>
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-4">
+      {/* Header */}
+      <div className="flex items-center justify-between">
+        <Button variant="ghost" onClick={() => navigate('/codemaster')}>
+          <ArrowLeft className="w-4 h-4 mr-2" />
+          Back to Problems
+        </Button>
+        <div className="flex items-center gap-2">
+          <Badge variant={getDifficultyColor(problem.difficulty)}>
+            {problem.difficulty}
+          </Badge>
+          <Badge variant="outline">{problem.category}</Badge>
+        </div>
+      </div>
+
+      {/* Main Content */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 h-[calc(100vh-200px)]">
+        {/* Left Panel - Problem Description */}
+        <Card className="overflow-auto">
+          <CardHeader>
+            <CardTitle className="flex items-center gap-2">
+              <span className="font-mono text-muted-foreground">#{problem.problem_number}</span>
+              {problem.title}
+            </CardTitle>
+            <CardDescription>
+              <div className="flex flex-wrap gap-2 mt-2">
+                {problem.tags.map(tag => (
+                  <Badge key={tag} variant="secondary" className="text-xs">
+                    {tag}
+                  </Badge>
+                ))}
+              </div>
+            </CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-4">
+            <div>
+              <h3 className="font-semibold mb-2">Description</h3>
+              <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                {problem.description}
+              </p>
+            </div>
+
+            <div>
+              <h3 className="font-semibold mb-2">Input Format</h3>
+              <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                {problem.input_format}
+              </p>
+            </div>
+
+            <div>
+              <h3 className="font-semibold mb-2">Output Format</h3>
+              <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                {problem.output_format}
+              </p>
+            </div>
+
+            <div>
+              <h3 className="font-semibold mb-2">Constraints</h3>
+              <p className="text-sm text-muted-foreground whitespace-pre-wrap">
+                {problem.constraints}
+              </p>
+            </div>
+
+            <div>
+              <h3 className="font-semibold mb-2">Examples</h3>
+              {problem.examples.map((example, idx) => (
+                <div key={idx} className="mb-4 p-3 bg-muted rounded-lg">
+                  <p className="text-sm font-medium mb-1">Example {idx + 1}:</p>
+                  <div className="space-y-2">
+                    <div>
+                      <p className="text-xs text-muted-foreground">Input:</p>
+                      <pre className="text-sm bg-background p-2 rounded mt-1">
+                        {example.input}
+                      </pre>
+                    </div>
+                    <div>
+                      <p className="text-xs text-muted-foreground">Output:</p>
+                      <pre className="text-sm bg-background p-2 rounded mt-1">
+                        {example.output}
+                      </pre>
+                    </div>
+                    {example.explanation && (
+                      <div>
+                        <p className="text-xs text-muted-foreground">Explanation:</p>
+                        <p className="text-sm mt-1">{example.explanation}</p>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </CardContent>
+        </Card>
+
+        {/* Right Panel - Code Editor */}
+        <div className="flex flex-col gap-4">
+          <Card>
+            <CardHeader className="pb-3">
+              <div className="flex items-center justify-between">
+                <CardTitle className="text-lg">Code Editor</CardTitle>
+                <Select value={language} onValueChange={(val) => setLanguage(val as any)}>
+                  <SelectTrigger className="w-32">
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="c">C</SelectItem>
+                    <SelectItem value="cpp">C++</SelectItem>
+                    <SelectItem value="java">Java</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </CardHeader>
+            <CardContent className="p-0">
+              <Editor
+                height="400px"
+                language={language === 'cpp' ? 'cpp' : language}
+                value={code}
+                onChange={(value) => setCode(value || '')}
+                theme="vs-dark"
+                options={{
+                  minimap: { enabled: false },
+                  fontSize: 14,
+                  lineNumbers: 'on',
+                  scrollBeyondLastLine: false,
+                  automaticLayout: true
+                }}
+              />
+            </CardContent>
+          </Card>
+
+          <div className="flex gap-2">
+            <Button
+              onClick={handleRun}
+              disabled={isRunning || isSubmitting}
+              variant="outline"
+              className="flex-1"
+            >
+              {isRunning ? (
+                <>
+                  <Clock className="w-4 h-4 mr-2 animate-spin" />
+                  Running...
+                </>
+              ) : (
+                <>
+                  <Play className="w-4 h-4 mr-2" />
+                  Run Code
+                </>
+              )}
+            </Button>
+            <Button
+              onClick={handleSubmit}
+              disabled={isRunning || isSubmitting}
+              className="flex-1"
+            >
+              {isSubmitting ? (
+                <>
+                  <Clock className="w-4 h-4 mr-2 animate-spin" />
+                  Submitting...
+                </>
+              ) : (
+                <>
+                  <Send className="w-4 h-4 mr-2" />
+                  Submit
+                </>
+              )}
+            </Button>
+          </div>
+
+          <Card className="flex-1 overflow-auto">
+            <Tabs value={activeTab} onValueChange={setActiveTab}>
+              <CardHeader className="pb-3">
+                <TabsList className="grid w-full grid-cols-3">
+                  <TabsTrigger value="description">Input</TabsTrigger>
+                  <TabsTrigger value="output">Output</TabsTrigger>
+                  <TabsTrigger value="results">Results</TabsTrigger>
+                </TabsList>
+              </CardHeader>
+              <CardContent>
+                <TabsContent value="description" className="mt-0">
+                  <Textarea
+                    placeholder="Enter custom input for testing..."
+                    value={customInput}
+                    onChange={(e) => setCustomInput(e.target.value)}
+                    className="min-h-[200px] font-mono text-sm"
+                  />
+                </TabsContent>
+                <TabsContent value="output" className="mt-0">
+                  <pre className="min-h-[200px] p-4 bg-muted rounded-lg text-sm font-mono whitespace-pre-wrap">
+                    {output || 'Run your code to see output here...'}
+                  </pre>
+                </TabsContent>
+                <TabsContent value="results" className="mt-0 space-y-2">
+                  {testResults.length === 0 ? (
+                    <p className="text-sm text-muted-foreground text-center py-8">
+                      Submit your code to see test results...
+                    </p>
+                  ) : (
+                    testResults.map((result, idx) => (
+                      <div
+                        key={idx}
+                        className={`p-3 rounded-lg border ${
+                          result.passed
+                            ? 'bg-green-50 border-green-200 dark:bg-green-950 dark:border-green-800'
+                            : 'bg-red-50 border-red-200 dark:bg-red-950 dark:border-red-800'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2 mb-2">
+                          {result.passed ? (
+                            <CheckCircle2 className="w-4 h-4 text-green-600" />
+                          ) : (
+                            <XCircle className="w-4 h-4 text-red-600" />
+                          )}
+                          <span className="font-medium text-sm">
+                            Test Case {idx + 1}
+                          </span>
+                        </div>
+                        {!result.passed && (
+                          <div className="text-xs space-y-1 ml-6">
+                            <div>
+                              <span className="text-muted-foreground">Expected:</span>
+                              <pre className="bg-background p-1 rounded mt-1">
+                                {result.expected}
+                              </pre>
+                            </div>
+                            <div>
+                              <span className="text-muted-foreground">Got:</span>
+                              <pre className="bg-background p-1 rounded mt-1">
+                                {result.actual || result.error || 'No output'}
+                              </pre>
+                            </div>
+                          </div>
+                        )}
+                      </div>
+                    ))
+                  )}
+                </TabsContent>
+              </CardContent>
+            </Tabs>
+          </Card>
+        </div>
+      </div>
+    </div>
+  );
+}
