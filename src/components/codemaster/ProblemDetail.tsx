@@ -59,12 +59,15 @@ export default function ProblemDetail() {
   const [testResults, setTestResults] = useState<any[]>([]);
   const [submissions, setSubmissions] = useState<CodeSubmission[]>([]);
   const [activeTab, setActiveTab] = useState('description');
+  const [assignment, setAssignment] = useState<any>(null);
+  const [isAssignedProblem, setIsAssignedProblem] = useState(false);
 
   useEffect(() => {
     if (problemId) {
       fetchProblem();
       if (user) {
         fetchSubmissions();
+        checkIfAssigned();
       }
     }
   }, [problemId, user]);
@@ -105,6 +108,22 @@ export default function ProblemDetail() {
       setSubmissions(data);
     } catch (error) {
       console.error('Error fetching submissions:', error);
+    }
+  };
+
+  const checkIfAssigned = async () => {
+    if (!user || !problemId) return;
+    try {
+      const assignmentData = await codeMasterApi.checkAssignment(problemId, user.id);
+      if (assignmentData) {
+        setAssignment(assignmentData);
+        setIsAssignedProblem(true);
+      } else {
+        setIsAssignedProblem(false);
+      }
+    } catch (error) {
+      console.error('Error checking assignment:', error);
+      setIsAssignedProblem(false);
     }
   };
 
@@ -249,7 +268,9 @@ export default function ProblemDetail() {
         status,
         test_results: results,
         passed_tests: passedCount,
-        total_tests: problem.test_cases.length
+        total_tests: problem.test_cases.length,
+        assignment_id: isAssignedProblem ? assignment?.id : null,
+        is_practice: !isAssignedProblem
       });
 
       // Refresh submissions
@@ -341,9 +362,14 @@ export default function ProblemDetail() {
         {/* Left Panel - Problem Description */}
         <Card className="overflow-auto">
           <CardHeader>
-            <CardTitle className="flex items-center gap-2">
+            <CardTitle className="flex items-center gap-2 flex-wrap">
               <span className="font-mono text-muted-foreground">#{problem.problem_number}</span>
               {problem.title}
+              {isAssignedProblem && (
+                <Badge className="bg-primary text-primary-foreground">
+                  📝 Assigned Problem - Score will be sent to teacher
+                </Badge>
+              )}
             </CardTitle>
             <CardDescription>
               <div className="flex flex-wrap gap-2 mt-2">

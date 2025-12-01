@@ -183,6 +183,8 @@ export const codeMasterApi = {
     total_tests: number;
     execution_time?: number;
     memory_used?: number;
+    assignment_id?: string | null;
+    is_practice?: boolean;
   }) {
     const { data, error } = await supabase
       .from('code_submissions')
@@ -284,16 +286,55 @@ export const codeMasterApi = {
     return Array.isArray(data) ? data : [];
   },
 
-  // Get student results for a problem (for teacher view)
+  // Get student results for a problem (for teacher view) - only graded submissions
   async getStudentResults(problemId: string) {
     const { data, error } = await supabase
       .from('code_submissions')
       .select('*, profiles(username, full_name)')
       .eq('problem_id', problemId)
+      .eq('is_practice', false)
       .order('submitted_at', { ascending: false });
 
     if (error) throw error;
     return Array.isArray(data) ? data : [];
+  },
+
+  // Get all graded submissions for teacher dashboard
+  async getGradedSubmissions(teacherId: string) {
+    const { data, error } = await supabase
+      .from('teacher_graded_submissions')
+      .select('*')
+      .eq('teacher_id', teacherId)
+      .order('submitted_at', { ascending: false });
+
+    if (error) throw error;
+    return Array.isArray(data) ? data : [];
+  },
+
+  // Check if problem is assigned to student
+  async checkAssignment(problemId: string, studentId: string) {
+    const { data, error } = await supabase
+      .from('problem_assignments')
+      .select('*')
+      .eq('problem_id', problemId)
+      .eq('assigned_to', studentId)
+      .maybeSingle();
+
+    if (error) throw error;
+    return data;
+  },
+
+  // Update teacher remarks
+  async updateTeacherRemarks(submissionId: string, remarks: string) {
+    const { data, error } = await supabase
+      .from('code_submissions')
+      .update({ teacher_remarks: remarks })
+      .eq('id', submissionId)
+      .select()
+      .maybeSingle();
+
+    if (error) throw error;
+    return data;
   },
 
   // Get all categories

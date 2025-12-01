@@ -6,12 +6,14 @@ import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Search, Send, BarChart3, Download, FileSpreadsheet, FileText } from 'lucide-react';
+import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { Search, Send, BarChart3, Download, FileSpreadsheet, FileText, GraduationCap } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from 'miaoda-auth-react';
 import { codeMasterApi } from '@/db/api';
 import type { CodeProblem } from '@/types/types';
 import * as XLSX from 'xlsx';
+import GradedSubmissions from './GradedSubmissions';
 
 export default function TeacherProblemBank() {
   const { toast } = useToast();
@@ -260,14 +262,28 @@ export default function TeacherProblemBank() {
     <div className="space-y-6">
       {/* Header */}
       <div>
-        <h1 className="text-3xl font-bold">Problem Bank</h1>
+        <h1 className="text-3xl font-bold">CodeMaster Management</h1>
         <p className="text-muted-foreground mt-1">
-          Manage coding problems and assign them to students
+          Manage coding problems, assign them to students, and view graded submissions
         </p>
       </div>
 
-      {/* Filters */}
-      <Card>
+      {/* Tabs */}
+      <Tabs defaultValue="problems" className="space-y-4">
+        <TabsList>
+          <TabsTrigger value="problems">
+            <FileText className="w-4 h-4 mr-2" />
+            Problem Bank
+          </TabsTrigger>
+          <TabsTrigger value="graded">
+            <GraduationCap className="w-4 h-4 mr-2" />
+            Graded Submissions
+          </TabsTrigger>
+        </TabsList>
+
+        <TabsContent value="problems" className="space-y-6">
+          {/* Filters */}
+          <Card>
         <CardHeader>
           <CardTitle className="text-lg">Filters</CardTitle>
         </CardHeader>
@@ -448,6 +464,12 @@ export default function TeacherProblemBank() {
       <div className="text-center text-sm text-muted-foreground">
         Showing {filteredProblems.length} of {problems.length} problems
       </div>
+        </TabsContent>
+
+        <TabsContent value="graded">
+          <GradedSubmissions />
+        </TabsContent>
+      </Tabs>
     </div>
   );
 }

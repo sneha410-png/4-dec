@@ -267,6 +267,13 @@ export interface CodeSubmission {
   execution_time?: number;
   memory_used?: number;
   submitted_at: string;
+  assignment_id?: string | null;
+  teacher_remarks?: string | null;
+  is_practice: boolean;
+  profiles?: {
+    username: string | null;
+    full_name: string | null;
+  };
 }
 
 export interface UserStats {
@@ -290,6 +297,9 @@ export interface ProblemAssignment {
   assigned_at: string;
   due_date?: string;
   status: 'pending' | 'submitted' | 'completed';
+  score?: number;
+  completed_at?: string;
+  code_problems?: CodeProblem;
 }
 
 export interface UserRanking {

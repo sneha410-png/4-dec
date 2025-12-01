@@ -10,6 +10,7 @@ import { Search, Code2, TrendingUp, Award } from 'lucide-react';
 import { codeMasterApi } from '@/db/api';
 import type { CodeProblem } from '@/types/types';
 import { useAuth } from 'miaoda-auth-react';
+import AssignedProblems from './AssignedProblems';
 
 export default function ProblemList() {
   const navigate = useNavigate();
@@ -134,6 +135,9 @@ export default function ProblemList() {
 
   return (
     <div className="space-y-6">
+      {/* Assigned Problems Section - Only for students */}
+      {user && <AssignedProblems />}
+
       {/* Header with Stats */}
       <div className="flex items-center justify-between">
         <div>
