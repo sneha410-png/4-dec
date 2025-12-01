@@ -130,8 +130,8 @@ export default function ProblemDetail() {
   const handleRun = async () => {
     if (!code.trim()) {
       toast({
-        title: 'त्रुटि',
-        description: 'कृपया पहले कोड लिखें',
+        title: 'Error',
+        description: 'Please write code first',
         variant: 'destructive'
       });
       return;
@@ -592,7 +592,7 @@ export default function ProblemDetail() {
                       </pre>
                     ) : (
                       <div className="p-4 text-sm text-muted-foreground text-center">
-                        कोड रन करें आउटपुट देखने के लिए...
+                        Run code to see output...
                       </div>
                     )}
                   </div>
@@ -600,7 +600,7 @@ export default function ProblemDetail() {
                 <TabsContent value="results" className="mt-0 space-y-3">
                   {testResults.length === 0 ? (
                     <p className="text-sm text-muted-foreground text-center py-8">
-                      अपना कोड सबमिट करें टेस्ट रिजल्ट देखने के लिए...
+                      Submit your code to see test results...
                     </p>
                   ) : (
                     <>
@@ -614,25 +614,25 @@ export default function ProblemDetail() {
                           <div className="space-y-2">
                             <div className="text-4xl">🎉</div>
                             <div className="text-2xl font-bold text-green-700 dark:text-green-400">
-                              बधाई हो!
+                              Congratulations!
                             </div>
                             <div className="text-lg font-semibold">
-                              सभी टेस्ट केस पास हो गए!
+                              All test cases passed!
                             </div>
                             <div className="text-3xl font-bold text-green-600 dark:text-green-500">
-                              स्कोर: {Math.round((testResults.filter(r => r.passed).length / testResults.length) * 100)}/100
+                              Score: {Math.round((testResults.filter(r => r.passed).length / testResults.length) * 100)}/100
                             </div>
                           </div>
                         ) : (
                           <div className="space-y-2">
                             <div className="text-lg font-semibold">
-                              टेस्ट रिजल्ट
+                              Test Results
                             </div>
                             <div className="text-2xl font-bold">
-                              स्कोर: {Math.round((testResults.filter(r => r.passed).length / testResults.length) * 100)}/100
+                              Score: {Math.round((testResults.filter(r => r.passed).length / testResults.length) * 100)}/100
                             </div>
                             <div className="text-sm text-muted-foreground">
-                              {testResults.filter(r => r.passed).length}/{testResults.length} टेस्ट केस पास
+                              {testResults.filter(r => r.passed).length}/{testResults.length} test cases passed
                             </div>
                           </div>
                         )}
@@ -657,29 +657,29 @@ export default function ProblemDetail() {
                             <span className={`font-semibold ${
                               result.passed ? 'text-green-700 dark:text-green-300' : 'text-red-700 dark:text-red-300'
                             }`}>
-                              टेस्ट केस {idx + 1} {result.passed ? '✓ पास' : '✗ फेल'}
+                              Test Case {idx + 1} {result.passed ? '✓ Passed' : '✗ Failed'}
                             </span>
                           </div>
                           {!result.passed && (
                             <div className="text-sm space-y-2 ml-7">
                               {result.error && (
                                 <div>
-                                  <span className="font-medium text-red-700 dark:text-red-300">त्रुटि:</span>
+                                  <span className="font-medium text-red-700 dark:text-red-300">Error:</span>
                                   <pre className="bg-red-100 dark:bg-red-900 p-2 rounded mt-1 text-red-900 dark:text-red-100 border border-red-300 dark:border-red-700">
                                     {result.error}
                                   </pre>
                                 </div>
                               )}
                               <div>
-                                <span className="font-medium text-muted-foreground">अपेक्षित आउटपुट:</span>
+                                <span className="font-medium text-muted-foreground">Expected Output:</span>
                                 <pre className="bg-background p-2 rounded mt-1 border">
                                   {result.expected}
                                 </pre>
                               </div>
                               <div>
-                                <span className="font-medium text-muted-foreground">आपका आउटपुट:</span>
+                                <span className="font-medium text-muted-foreground">Your Output:</span>
                                 <pre className="bg-background p-2 rounded mt-1 border">
-                                  {result.actual || 'कोई आउटपुट नहीं'}
+                                  {result.actual || 'No output'}
                                 </pre>
                               </div>
                             </div>

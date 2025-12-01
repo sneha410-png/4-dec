@@ -264,6 +264,17 @@ export const codeMasterApi = {
     return data;
   },
 
+  // Delete a problem assignment
+  async deleteAssignment(problemId: string, teacherId: string) {
+    const { error } = await supabase
+      .from('problem_assignments')
+      .delete()
+      .eq('problem_id', problemId)
+      .eq('assigned_by', teacherId);
+
+    if (error) throw error;
+  },
+
   // Get assigned problems for a student (filtered by unit and language)
   async getStudentAssignments(studentId: string, unit?: number, language?: string) {
     let query = supabase

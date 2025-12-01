@@ -7,7 +7,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { Search, Send, BarChart3, Download, FileSpreadsheet, FileText, GraduationCap } from 'lucide-react';
+import { Search, Send, BarChart3, Download, FileSpreadsheet, FileText, GraduationCap, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from 'miaoda-auth-react';
 import { codeMasterApi } from '@/db/api';
@@ -98,6 +98,29 @@ export default function TeacherProblemBank() {
       toast({
         title: 'Error',
         description: 'Failed to assign problem',
+        variant: 'destructive'
+      });
+    }
+  };
+
+  const handleDeleteAssignment = async (problem: CodeProblem) => {
+    if (!user) return;
+
+    try {
+      await codeMasterApi.deleteAssignment(problem.id, user.id);
+
+      toast({
+        title: 'Success',
+        description: `Assignment for "${problem.title}" has been deleted`
+      });
+
+      // Refresh the problems list
+      fetchProblems();
+    } catch (error) {
+      console.error('Error deleting assignment:', error);
+      toast({
+        title: 'Error',
+        description: 'Failed to delete assignment',
         variant: 'destructive'
       });
     }
@@ -381,6 +404,15 @@ export default function TeacherProblemBank() {
                           <BarChart3 className="w-4 h-4 mr-1" />
                           Results
                         </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={() => handleDeleteAssignment(problem)}
+                          className="text-red-600 hover:text-red-700 hover:bg-red-50 dark:text-red-400 dark:hover:text-red-300 dark:hover:bg-red-950"
+                        >
+                          <Trash2 className="w-4 h-4 mr-1" />
+                          Delete
+                        </Button>
                       </div>
                     </TableCell>
                   </TableRow>
@@ -418,19 +450,19 @@ export default function TeacherProblemBank() {
             <Table>
               <TableHeader>
                 <TableRow>
-                  <TableHead>छात्र</TableHead>
-                  <TableHead>भाषा</TableHead>
-                  <TableHead>स्थिति</TableHead>
-                  <TableHead>स्कोर</TableHead>
-                  <TableHead>समय</TableHead>
-                  <TableHead>सबमिट किया</TableHead>
+                  <TableHead>Student</TableHead>
+                  <TableHead>Language</TableHead>
+                  <TableHead>Status</TableHead>
+                  <TableHead>Score</TableHead>
+                  <TableHead>Time</TableHead>
+                  <TableHead>Submitted</TableHead>
                 </TableRow>
               </TableHeader>
               <TableBody>
                 {studentResults.map((result) => (
                   <TableRow key={result.id}>
                     <TableCell>
-                      {result.profiles?.full_name || result.profiles?.username || 'अज्ञात'}
+                      {result.profiles?.full_name || result.profiles?.username || 'Unknown'}
                     </TableCell>
                     <TableCell>
                       <Badge variant="outline">{result.language.toUpperCase()}</Badge>
@@ -442,7 +474,7 @@ export default function TeacherProblemBank() {
                           {Math.round((result.passed_tests / result.total_tests) * 100)}/100
                         </span>
                         <span className="text-xs text-muted-foreground">
-                          ({result.passed_tests}/{result.total_tests} टेस्ट पास)
+                          ({result.passed_tests}/{result.total_tests} tests passed)
                         </span>
                       </div>
                     </TableCell>
