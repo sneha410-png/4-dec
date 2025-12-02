@@ -334,11 +334,12 @@ export const codeMasterApi = {
 
   // Check if problem is assigned to student
   async checkAssignment(problemId: string, studentId: string) {
+    // Use the SQL function for reliable assignment checking
     const { data, error } = await supabase
-      .from('problem_assignments')
-      .select('*')
-      .eq('problem_id', problemId)
-      .or(`assigned_to.eq.${studentId},assigned_to.is.null`)
+      .rpc('is_problem_assigned_to_student', {
+        p_problem_id: problemId,
+        p_student_id: studentId
+      })
       .maybeSingle();
 
     if (error) throw error;

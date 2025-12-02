@@ -119,7 +119,7 @@ export default function ProblemDetail() {
       if (assignmentData) {
         setAssignment(assignmentData);
         setIsAssignedProblem(true);
-        console.log('Problem is assigned! Assignment ID:', assignmentData.id);
+        console.log('Problem is assigned! Assignment ID:', (assignmentData as any)?.id);
       } else {
         setIsAssignedProblem(false);
         console.log('Problem is NOT assigned (practice mode)');
