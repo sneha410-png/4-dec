@@ -292,7 +292,16 @@ export const codeMasterApi = {
     const { data, error } = await query.order('assigned_at', { ascending: false });
 
     if (error) throw error;
-    return Array.isArray(data) ? data : [];
+    
+    // Deduplicate by problem_id - keep only the latest assignment for each problem
+    const uniqueAssignments = new Map();
+    (data || []).forEach(assignment => {
+      if (!uniqueAssignments.has(assignment.problem_id)) {
+        uniqueAssignments.set(assignment.problem_id, assignment);
+      }
+    });
+    
+    return Array.from(uniqueAssignments.values());
   },
 
   // Get assignments created by teacher
