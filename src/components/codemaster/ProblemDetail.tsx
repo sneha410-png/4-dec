@@ -115,11 +115,14 @@ export default function ProblemDetail() {
     if (!user || !problemId) return;
     try {
       const assignmentData = await codeMasterApi.checkAssignment(problemId, user.id);
+      console.log('Assignment check result:', assignmentData);
       if (assignmentData) {
         setAssignment(assignmentData);
         setIsAssignedProblem(true);
+        console.log('Problem is assigned! Assignment ID:', assignmentData.id);
       } else {
         setIsAssignedProblem(false);
+        console.log('Problem is NOT assigned (practice mode)');
       }
     } catch (error) {
       console.error('Error checking assignment:', error);
@@ -325,6 +328,15 @@ export default function ProblemDetail() {
       }
 
       // Save submission
+      console.log('Saving submission with:', {
+        problem_id: problem.id,
+        user_id: user.id,
+        assignment_id: isAssignedProblem ? assignment?.id : null,
+        is_practice: !isAssignedProblem,
+        isAssignedProblem,
+        assignment
+      });
+      
       await codeMasterApi.submitSolution({
         problem_id: problem.id,
         user_id: user.id,

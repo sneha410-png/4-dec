@@ -338,7 +338,7 @@ export const codeMasterApi = {
       .from('problem_assignments')
       .select('*')
       .eq('problem_id', problemId)
-      .eq('assigned_to', studentId)
+      .or(`assigned_to.eq.${studentId},assigned_to.is.null`)
       .maybeSingle();
 
     if (error) throw error;
