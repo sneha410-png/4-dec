@@ -3,7 +3,7 @@ import { supabase } from '@/db/supabase';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
-import { Trophy, Target, BookOpen, Code, TrendingUp, FileSpreadsheet, FileText } from 'lucide-react';
+import { Trophy, BookOpen, Code, TrendingUp, FileSpreadsheet, FileText } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { exportToExcel } from '@/lib/exportUtils';
 import type { Profile } from '@/types/types';
@@ -250,7 +250,7 @@ export default function StudentPerformance() {
       </div>
 
       {selectedStudent === 'all' && (
-        <div className="grid xl:grid-cols-4 gap-4">
+        <div className="grid xl:grid-cols-2 gap-4">
           <Card>
             <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
               <CardTitle className="text-sm font-medium">Total Students</CardTitle>
@@ -260,32 +260,6 @@ export default function StudentPerformance() {
               <div className="text-2xl font-bold">{overallStats.totalStudents}</div>
               <p className="text-xs text-muted-foreground">
                 {overallStats.activeStudents} active
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Class Average Grade</CardTitle>
-              <Trophy className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{overallStats.averageGrade.toFixed(1)}%</div>
-              <p className="text-xs text-muted-foreground">
-                Assignment performance
-              </p>
-            </CardContent>
-          </Card>
-
-          <Card>
-            <CardHeader className="flex flex-row items-center justify-between space-y-0 pb-2">
-              <CardTitle className="text-sm font-medium">Class Quiz Average</CardTitle>
-              <Target className="h-4 w-4 text-muted-foreground" />
-            </CardHeader>
-            <CardContent>
-              <div className="text-2xl font-bold">{overallStats.averageQuizScore.toFixed(1)}%</div>
-              <p className="text-xs text-muted-foreground">
-                Quiz performance
               </p>
             </CardContent>
           </Card>

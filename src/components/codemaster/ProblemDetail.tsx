@@ -405,10 +405,15 @@ export default function ProblemDetail() {
 
       // Show appropriate message
       if (rubricResults && totalMarks !== null) {
+        const maxMarks = assignment.max_marks || 100;
+        const isPerfect = status === 'Accepted' && totalMarks === maxMarks;
         toast({
-          title: status === 'Accepted' ? '🎉 Congratulations!' : 'Submission Recorded',
-          description: `Test Cases: ${passedCount}/${problem.test_cases.length} | Marks: ${totalMarks}/${assignment.max_marks || 100}`,
-          duration: 5000
+          title: isPerfect ? '🎉 Perfect Score!' : 'Submission Recorded',
+          description: isPerfect 
+            ? `All test cases passed! Marks: ${totalMarks}/${maxMarks}` 
+            : `Test Cases: ${passedCount}/${problem.test_cases.length} | Step-by-Step Marks: ${totalMarks}/${maxMarks}`,
+          duration: 5000,
+          variant: isPerfect ? 'default' : undefined
         });
       } else if (status === 'Accepted') {
         toast({
@@ -742,6 +747,9 @@ export default function ProblemDetail() {
                                 {totalMarks}/{assignment?.max_marks || 100}
                               </span>
                             </CardTitle>
+                            <CardDescription>
+                              Marks awarded based on code criteria (independent of test case results)
+                            </CardDescription>
                           </CardHeader>
                           <CardContent className="space-y-2">
                             {rubricResults.map((result: any, idx: number) => (
