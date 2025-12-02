@@ -108,6 +108,12 @@ export default function ProblemDetail() {
     try {
       const data = await codeMasterApi.getUserSubmissions(user.id, problemId);
       setSubmissions(data);
+      
+      // Load rubric results from the latest submission if available
+      if (data.length > 0 && data[0].rubric_results) {
+        setRubricResults(data[0].rubric_results);
+        setTotalMarks(data[0].total_marks || null);
+      }
     } catch (error) {
       console.error('Error fetching submissions:', error);
     }
