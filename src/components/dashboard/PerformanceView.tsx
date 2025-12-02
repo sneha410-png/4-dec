@@ -2,8 +2,9 @@ import { useEffect, useState } from 'react';
 import { supabase } from '@/db/supabase';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { useAuth } from 'miaoda-auth-react';
-import { Trophy, Target, BookOpen, Code, Award, Download, FileSpreadsheet, FileText } from 'lucide-react';
+import { Trophy, Target, BookOpen, Code, Award, Download, FileSpreadsheet, FileText, CheckCircle2, XCircle } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { exportToExcel, generatePerformancePDFContent } from '@/lib/exportUtils';
 import type { Submission, QuizAttempt } from '@/types/types';
@@ -69,9 +70,15 @@ export default function PerformanceView() {
       .select('*');
 
     const { data: codingSubmissions } = await supabase
-      .from('coding_submissions')
-      .select('*')
-      .eq('student_id', user.id);
+      .from('code_submissions')
+      .select(`
+        *,
+        problem:problem_id(title, difficulty),
+        assignment:assignment_id(id, rubric, max_marks)
+      `)
+      .eq('user_id', user.id)
+      .order('submitted_at', { ascending: false })
+      .limit(10);
 
     const submissionsArray = Array.isArray(submissions) ? submissions : [];
     const quizAttemptsArray = Array.isArray(quizAttempts) ? quizAttempts : [];
@@ -358,6 +365,100 @@ export default function PerformanceView() {
           </CardContent>
         </Card>
       </div>
+
+      {/* Coding Submissions with Rubric Results */}
+      {codingSubmissions.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle>Coding Problem Submissions</CardTitle>
+            <CardDescription>Your recent coding submissions with step-by-step marks</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="space-y-4">
+              {codingSubmissions.map((submission: any) => {
+                const hasRubric = submission.rubric_results && submission.rubric_results.length > 0;
+                const isPractice = submission.is_practice;
+                
+                return (
+                  <div key={submission.id} className="border rounded-lg p-4 space-y-3">
+                    {/* Header */}
+                    <div className="flex items-start justify-between">
+                      <div className="flex-1">
+                        <div className="flex items-center gap-2">
+                          <h4 className="font-semibold">{submission.problem?.title || 'Coding Problem'}</h4>
+                          <Badge variant={submission.problem?.difficulty === 'Easy' ? 'default' : submission.problem?.difficulty === 'Medium' ? 'secondary' : 'destructive'}>
+                            {submission.problem?.difficulty || 'Unknown'}
+                          </Badge>
+                          {isPractice && <Badge variant="outline">Practice</Badge>}
+                        </div>
+                        <div className="text-xs text-muted-foreground mt-1">
+                          Submitted: {new Date(submission.submitted_at).toLocaleString()}
+                        </div>
+                      </div>
+                      <div className="text-right">
+                        <Badge variant={submission.status === 'Accepted' ? 'default' : 'secondary'}>
+                          {submission.status}
+                        </Badge>
+                        <div className="text-xs text-muted-foreground mt-1">
+                          {submission.passed_tests}/{submission.total_tests} tests passed
+                        </div>
+                      </div>
+                    </div>
+
+                    {/* Rubric Results */}
+                    {hasRubric && (
+                      <div className="border-t pt-3">
+                        <div className="flex items-center justify-between mb-3">
+                          <h5 className="font-medium text-sm flex items-center gap-2">
+                            <Code className="w-4 h-4" />
+                            Step-by-Step Marks
+                          </h5>
+                          <div className="text-lg font-bold text-primary">
+                            {submission.total_marks}/{submission.assignment?.max_marks || 100}
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          {submission.rubric_results.map((result: any, idx: number) => (
+                            <div
+                              key={idx}
+                              className={`flex items-center justify-between p-2 rounded-md border ${
+                                result.met
+                                  ? 'bg-green-50 border-green-200 dark:bg-green-950 dark:border-green-800'
+                                  : 'bg-muted border-border'
+                              }`}
+                            >
+                              <div className="flex items-center gap-2">
+                                {result.met ? (
+                                  <CheckCircle2 className="w-4 h-4 text-green-600 dark:text-green-400" />
+                                ) : (
+                                  <XCircle className="w-4 h-4 text-muted-foreground" />
+                                )}
+                                <span className={`text-sm ${result.met ? 'font-medium' : 'text-muted-foreground'}`}>
+                                  {result.criterion}
+                                </span>
+                              </div>
+                              <Badge variant={result.met ? 'default' : 'secondary'} className="text-xs">
+                                {result.marks}/{result.max_marks}
+                              </Badge>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    )}
+
+                    {/* No Rubric Message */}
+                    {!hasRubric && !isPractice && (
+                      <div className="text-sm text-muted-foreground text-center py-2 border-t">
+                        No rubric evaluation available for this submission
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          </CardContent>
+        </Card>
+      )}
     </div>
   );
 }
