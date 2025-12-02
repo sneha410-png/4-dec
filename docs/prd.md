@@ -5,7 +5,8 @@
 ### 1.1 Website Name
 Fusion\n
 ### 1.2 Website Description
-Fusion is a comprehensive student-teacher learning platform that integrates study materials, assignments, quizzes, coding practice, announcements, and chat systems into one unified educational environment with complete performance tracking and record management. The platform features a course-based structure with unit organization for streamlined content delivery, and includes an integrated LeetCode-style coding practice platform.\n
+Fusion is a comprehensive student-teacher learning platform that integrates study materials, assignments, quizzes, coding practice, announcements, and chat systems into one unified educational environment with complete performance tracking and record management. The platform features a course-based structure with unit organization for streamlined content delivery, and includes an integrated LeetCode-style coding practice platform with step-by-step code evaluation.
+
 ### 1.3 Core Positioning
 An all-in-one educational platform designed to streamline the learning and teaching experience by combining essential academic tools with comprehensive student performance tracking in a modern, accessible interface.
 
@@ -30,8 +31,7 @@ An all-in-one educational platform designed to streamline the learning and teach
   - Coding Practice: Solve teacher-assigned problems with code submission and grading
 \n### 2.3 Course Selection Page
 **After Login Interface (Both Student and Teacher):**
-- Display two course cards:
-  - C Programming\n  - C++ Programming
+- Display two course cards:\n  - C Programming\n  - C++ Programming
 - Each course card shows:
   - Course name and icon
   - Brief description
@@ -73,8 +73,8 @@ An all-in-one educational platform designed to streamline the learning and teach
 - **Integrated Coding Practice Platform (LeetCode-style):**
   - Access through dedicated coding section in student dashboard
   - **Two separate interfaces:**
-    - **i. Practice Problems:** Access to all 140coding questions for self-practice, scoring tracked but not sent to teacher
-    - **ii. Teacher Assigned Questions:** View problems assigned by teacher for current unit only, scoring tracked and automatically sent to teacher
+    - **i. Practice Problems:** Access to all140 coding questions for self-practice, scoring tracked but not sent to teacher, unlimited attempts allowed
+    - **ii. Teacher Assigned Questions:** View problems assigned by teacher for current unit only, scoring tracked and automatically sent to teacher, **each assigned question can be attempted only once**
   - **Problem Assignment Capability:** Students can assign problems to themselves from the practice problem bank
   - Complete coding interface with problem-solving capabilities for both sections
 - **Personal Performance Record:**
@@ -96,7 +96,8 @@ An all-in-one educational platform designed to streamline the learning and teach
   - File upload functionality (PDF, images, videos) for current unit
   - Uploaded materials automatically displayed on student side within current unit\n  - Students can view and download all uploaded materials
   - Material management (edit, delete, reorder)\n- **Assignment Management:**
-  - Assignment posting with title, description, deadline, and file attachments for current unit\n  - Posted assignments automatically displayed on student side within current unit
+  - Assignment posting with title, description, deadline, and file attachments for current unit
+  - Posted assignments automatically displayed on student side within current unit
   - Students can view assignment details and download attached files
   - View all student submissions\n  - Track submission status (submitted/pending/late)
   - Grade assignments and provide feedback
@@ -115,20 +116,44 @@ An all-in-one educational platform designed to streamline the learning and teach
     - Difficulty level (Easy/Medium/Hard)
     - Topic tags
     - Assignment status
-  - Click on any question to assign it to students in current unit
+  - Click on any question to open assignment interface
+  - **Step-by-Step Evaluation Setup Interface:**
+    - Opens when teacher clicks on a question to assign\n    - Interface displays:
+      - Question title and description
+      - Section for defining evaluation criteria
+      - Add evaluation rule button
+    - **Evaluation Rule Configuration:**
+      - Each rule contains:
+        - Code element/keyword to check (e.g., 'if', 'printf', 'for loop', 'function definition', specific variable names)
+        - Marks to be awarded for using that element (numeric input)
+        - Optional: Additional conditions or context for the element
+      - Add multiple evaluation rules (unlimited)
+      - Remove rule button for each entry
+      - Reorder rules functionality
+      - Total marks calculation displayed (sum of all rule marks)
+    - **Example Configuration Display:**
+      - Rule 1: If student uses 'if statement' → Award 10 marks
+      - Rule 2: If student uses 'printf' → Award 20 marks
+      - Rule 3: If student uses 'for loop' → Award 15 marks\n      - Total Marks: 45\n    - Save and Assign button to finalize assignment
   - **Unit-specific assignment:** Assigned problems only appear in the specific unit where they were assigned
   - Assignment triggers notification to all students in that unit
-  - **View Student Coding Results:**
+  - Set deadline for problem completion (optional)
+  - Assign multiple questions at once with individual evaluation criteria
+  - Unassign functionality\n  - **View Student Coding Results:**
     - Complete submission history for each student (both practice problems and teacher-assigned problems)
     - Receive automatic results for teacher-assigned questions only
+    - **Step-by-step marks breakdown:**
+      - Display each evaluation rule and whether student met the criteria
+      - Marks awarded for each rule
+      - Total marks obtained
     - Test case pass/fail details
     - Execution time and memory usage
     - Code submissions with syntax highlighting
-    - Marks and performance metrics
+    - Overall performance metrics
   - **Export Student Coding Performance:**
-    - PDF format option: Formatted report with student coding results
-    - Excel format option: Spreadsheet with detailed coding performance data
-    - Export includes submission history, marks, test case results, and completion status
+    - PDF format option: Formatted report with student coding results including step-by-step evaluation breakdown
+    - Excel format option: Spreadsheet with detailed coding performance data including evaluation criteria and marks
+    - Export includes submission history, marks, test case results, step-by-step evaluation details, and completion status
 - **Student Performance Records:**
   - Individual student performance dashboard
   - Complete submission history per student
@@ -154,16 +179,14 @@ An all-in-one educational platform designed to streamline the learning and teach
 - Access quizzes within current unit
 - Quiz overview showing total number of questions before starting
 - Quiz attempt page with countdown timer
-- Submit quiz functionality
-- Instant results display\n- Correct/incorrect answer highlighting
+- Submit quiz functionality\n- Instant results display
+- Correct/incorrect answer highlighting
 - Quiz history and scores
-
-### 2.8 Integrated Coding Practice Platform (LeetCode-Style Clone)
+\n### 2.8 Integrated Coding Practice Platform (LeetCode-Style Clone)
 \n**Platform Name:** CodeMaster (integrated within Fusion)
 
 **Core Features:**
-
-#### 2.8.1 Student Coding Interface
+\n#### 2.8.1 Student Coding Interface
 - **Two Separate Problem Views:**
   - **i. Practice Problems:**
     - Access to all 140 coding questions for self-practice
@@ -173,11 +196,13 @@ An all-in-one educational platform designed to streamline the learning and teach
     - Display acceptance rate and difficulty rating
     - Students can assign problems to themselves
     - Scoring tracked in personal dashboard but not sent to teacher
+    - **Unlimited attempts allowed**
   - **ii. Teacher Assigned Questions:**
     - Display only problems assigned by teacher for current unit\n    - Unit-specific display: Problems assigned in Unit 1 only appear in Unit 1, etc.
     - Filter by difficulty and topic tags
     - Show completion status and deadline
-    - Scoring automatically sent to teacher upon submission
+    - **Each assigned question can be attempted only once**
+    - Attempt status indicator (Not Attempted/Attempted)\n    - Scoring automatically sent to teacher upon submission
 \n- **Problem Solving Interface:**
   - Split-panel layout:\n    - Left panel: Problem description with examples and constraints
     - Right panel: Code editor with language selection
@@ -190,30 +215,44 @@ An all-in-one educational platform designed to streamline the learning and teach
   - **Language Support:**
     - C\n    - C++
     - Java
-  - **Test Case Validation:**
-    - Sample test cases visible to students
-    - Run code against sample test cases before submission
-    - View input, expected output, and actual output
-    - Hidden test cases executed upon final submission
-  - **Code Submission:**
-    - Submit button to run against all test cases
-    - Real-time execution status display
-    - Results showing:\n      - Test cases passed/failed
-      - Execution time
-      - Memory usage
+  - **Test Case Validation:**\n    - Sample test cases visible to students
+    - **Run Code button:** Execute code against sample test cases (does not count as submission for assigned questions)
+    - View input, expected output, and actual output during run
+    - **Output display shows:**
+      - Test case results\n      - Execution status
       - Error messages (if any)
-    - Automatic scoring based on test cases passed
-    - **Result routing:** Practice problem scores saved locally, teacher-assigned problem scores sent to teacher automatically
+    - Hidden test cases executed upon final submission
+  - **Code Submission (for Teacher Assigned Questions):**
+    - Submit button to finalize submission (can only be used once per assigned question)
+    - Confirmation dialog:'You can only submit once. Are you sure?'
+    - Real-time execution status display
+    - **Results showing:**
+      - Test cases passed/failed
+      - Execution time
+      - Memory usage\n      - Error messages (if any)
+      - **Step-by-Step Evaluation Breakdown:**
+        - Display each evaluation rule set by teacher
+        - Show whether student's code met each criterion
+        - Marks awarded for each rule with checkmark or cross icon
+        - Example display:
+          -✓ Used 'if statement' → 10 marks awarded
+          - ✓ Used 'printf' → 20 marks awarded
+          - ✗ Used 'for loop' → 0 marks (not found in code)
+        - Total marks obtained from step-by-step evaluation
+      - Final score calculation (test case marks + step-by-step evaluation marks)
+    - **Result routing:** Practice problem scores saved locally, teacher-assigned problem scores sent to teacher automatically with step-by-step breakdown
 
 - **Submission History:**
   - View all previous submissions for each problem (both practice and assigned)
+  - For assigned questions: Show single submission with complete evaluation details
   - Timestamp for each submission
   - Status (Accepted/Wrong Answer/Time Limit Exceeded/Runtime Error)
   - Code view for each submission
-  - Performance metrics (time and memory)\n\n- **User Ranking System:**
+  - Performance metrics (time and memory)\n  - Step-by-step evaluation breakdown for assigned questions
+
+- **User Ranking System:**
   - Global leaderboard showing top performers
-  - Ranking based on:
-    - Number of problems solved (both practice and assigned)
+  - Ranking based on:\n    - Number of problems solved (both practice and assigned)
     - Acceptance rate
     - Average execution time
   - Class-specific leaderboard
@@ -221,7 +260,8 @@ An all-in-one educational platform designed to streamline the learning and teach
   - Achievement badges for milestones
 
 - **User Account Features:**
-  - Profile page with:\n    - User statistics (problems solved, acceptance rate)\n    - Submission calendar showing daily activity
+  - Profile page with:
+    - User statistics (problems solved, acceptance rate)\n    - Submission calendar showing daily activity
     - Progress charts by difficulty level
     - Language preference settings
   - Account settings:\n    - Profile picture upload
@@ -233,8 +273,7 @@ An all-in-one educational platform designed to streamline the learning and teach
 - **Pre-loaded Question Bank:**
   - 140 coding questions available for assignment
   - 110+ questions inspired by LeetCode-style problems
-  - Questions categorized by:
-    - Difficulty: Easy (40questions), Medium (60 questions), Hard (40 questions)
+  - Questions categorized by:\n    - Difficulty: Easy (40questions), Medium (60 questions), Hard (40 questions)
     - Topics: Arrays, Strings, Linked Lists, Trees, Graphs, Dynamic Programming, Sorting, Searching, etc.
   - Each question includes:
     - Problem title
@@ -255,46 +294,63 @@ An all-in-one educational platform designed to streamline the learning and teach
     - Assignment status (Assigned/Not Assigned)
     - Number of students who solved it
     - Average acceptance rate
-\n- **Question Assignment:**
-  - Click on any question to view full details
-  - Assign button to assign question to all students in current unit only
-  - **Unit-specific assignment:** Assigned problems only appear in the specific unit where they were assigned
+\n- **Question Assignment with Step-by-Step Evaluation:**\n  - Click on any question to open assignment interface\n  - **Step-by-Step Evaluation Setup Interface:**
+    - Question details displayed at top
+    - Evaluation criteria configuration section
+    - Add Rule button to create new evaluation criterion
+    - **Each evaluation rule contains:**
+      - Input field for code element/keyword (e.g., 'if', 'printf', 'for', 'while', function names, variable names)
+      - Input field for marks to be awarded (numeric)
+      - Optional description field for additional context
+      - Delete rule button\n    - Drag-and-drop to reorder rules
+    - Real-time total marks calculation display
+    - Preview section showing how evaluation will appear to students
+  - **Assignment Configuration:**
+    - Set deadline (optional)
+    - Select target unit (current unit by default)
+    - Notification message customization
+  - Save and Assign button to finalize\n  - **Unit-specific assignment:** Assigned problems only appear in the specific unit where they were assigned
   - Assignment triggers notification:'New Coding Problem Assigned by Teacher' to students in that unit
-  - Set deadline for problem completion (optional)
-  - Assign multiple questions at once
-  - Unassign functionality
-
-- **Student Results Dashboard:**
+  - Assign multiple questions at once with individual evaluation criteria for each
+  - Unassign functionality with confirmation dialog
+\n- **Student Results Dashboard:**
   - View results for teacher-assigned questions only (practice problem results not visible to teacher)
   - Automatic result submission when students complete assigned problems
   - Student-wise performance table showing:
     - Student name
     - Submission status (Submitted/Not Submitted)
     - Test cases passed/total test cases
-    - Marks (calculated as: test_cases_passed / total_test_cases × 100)
-    - Execution time
-    - Memory usage
+    - **Step-by-step evaluation marks breakdown:**
+      - Each evaluation rule and marks awarded
+      - Total marks from step-by-step evaluation
+    - Final marks (test case marks + step-by-step evaluation marks)
+    - Execution time\n    - Memory usage
     - Submission timestamp
-    - Number of attempts
-  - Click on student name to view detailed submission:\n    - Complete code submission\n    - Test case results breakdown
-    - Execution logs
-    - Provide feedback and comments
+    - Attempt count (always 1 for assigned questions)
+- Click on student name to view detailed submission:\n    - Complete code submission with syntax highlighting
+    - Test case results breakdown
+    - **Detailed step-by-step evaluation:**
+      - Each rule with pass/fail status
+      - Code snippets showing where criteria were met
+      - Marks awarded per rule
+    - Execution logs\n    - Provide feedback and comments
   - Class-wide statistics:
     - Average marks\n    - Acceptance rate
     - Most common errors
     - Time distribution chart
+    - Step-by-step evaluation performance (which criteria students commonly meet/miss)
 
 - **Export Functionality:**
   - **Export Student Coding Results:**
-    - PDF format:\n      - Formatted report with student coding performance
-      - Includes charts and tables
+    - PDF format:\n      - Formatted report with student coding performance\n      - Includes charts and tables
       - Summary statistics
       - Individual student breakdowns
-    - Excel format:\n      - Spreadsheet with detailed data
-      - Columns: Student Name, Problem Title, Marks, Test Cases Passed, Execution Time, Memory Usage, Submission Date, Status
+      - Step-by-step evaluation details with marks breakdown
+    - Excel format:
+      - Spreadsheet with detailed data\n      - Columns: Student Name, Problem Title, Test Case Marks, Step-by-Step Evaluation Marks, Total Marks, Execution Time, Memory Usage, Submission Date, Status
+      - Additional columns for each evaluation rule showing marks awarded
       - Separate sheets for each assigned problem
-      - Summary sheet with overall performance
-  - Export options:
+      - Summary sheet with overall performance\n  - Export options:
     - Export all students for selected problem
     - Export all problems for selected student
     - Export entire class performance
@@ -302,14 +358,21 @@ An all-in-one educational platform designed to streamline the learning and teach
 \n#### 2.8.3 Code Execution Engine
 - **Judge0 API Integration:**
   - Secure code execution in isolated environment
-  - Support for C, C++, and Java\n  - Execution flow:\n    1. Student writes code and clicks Submit
+  - Support for C, C++, and Java
+  - Execution flow:\n    1. Student writes code and clicks Run (for testing) or Submit (for final submission)
     2. Code sent to Judge0 API with test cases
     3. Judge0 executes code securely
     4. Returns execution output, time, and memory usage
     5. Backend compares output with expected results
-    6. Marks calculated: (Test Cases Passed / Total Test Cases) × 100
-    7. Results saved and displayed to student
-    8. **Result routing:** If problem is teacher-assigned, results automatically sent to teacher; if practice problem, results saved locally only
+    6. **For assigned questions upon submission:**
+       - Backend performs step-by-step evaluation by scanning code for teacher-defined keywords/elements
+       - Marks calculated for each evaluation rule
+       - Test case marks calculated: (Test Cases Passed / Total Test Cases) × Test Case Weight
+       - Step-by-step evaluation marks calculated: Sum of marks from all met criteria
+       - Final marks = Test Case Marks + Step-by-Step Evaluation Marks
+7. Results saved and displayed to student with complete breakdown
+    8. **Result routing:** If problem is teacher-assigned, results automatically sent to teacher with step-by-step evaluation details; if practice problem, results saved locally only
+    9. **Attempt restriction:** For assigned questions, submission button disabled after first submission
   - Error handling for:
     - Compilation errors
     - Runtime errors\n    - Time limit exceeded
@@ -332,7 +395,8 @@ An all-in-one educational platform designed to streamline the learning and teach
 - View all posted assignments with details
 - Download assignment files and attachments provided by teacher
 - Submit assignments with file upload
-- Track submission status\n- View grades and feedback
+- Track submission status
+- View grades and feedback
 - Assignment history and performance\n
 ### 2.10 Communication Features
 - Teacher announcement broadcasting system for current unit
@@ -340,23 +404,26 @@ An all-in-one educational platform designed to streamline the learning and teach
 - Clean message UI design
 \n### 2.11 Performance Tracking System
 **For Students:**
-- Personal dashboard showing overall performance per course\n- Assignment grades and history
+- Personal dashboard showing overall performance per course
+- Assignment grades and history
 - Quiz scores and attempts
 - Coding practice scores with detailed metrics from CodeMaster platform (separate tracking for practice problems and teacher-assigned problems)
+- Step-by-step evaluation breakdown for assigned coding problems
 - Visual charts and progress indicators
 - **Download performance report with format selection:**
-  - PDF format option: Generates formatted PDF report with charts and tables
-  - Excel format option: Generates spreadsheet with detailed performance data
-  - Report includes all academic records (assignments, quizzes, coding practice)
+  - PDF format option: Generates formatted PDF report with charts and tables including step-by-step evaluation details
+  - Excel format option: Generates spreadsheet with detailed performance data including evaluation criteria breakdown\n  - Report includes all academic records (assignments, quizzes, coding practice)
 \n**For Teachers:**
 - Individual student performance profiles
 - Complete academic records per student
 - Class-wide performance analytics
 - Submission tracking across all activities
-- Grade book with filtering and sorting\n- **Export student records with format selection:**\n  - PDF format option: Generates formatted PDF report for selected student
-  - Excel format option: Generates spreadsheet with complete student data
+- Grade book with filtering and sorting\n- **Export student records with format selection:**
+  - PDF format option: Generates formatted PDF report for selected student including step-by-step coding evaluation
+  - Excel format option: Generates spreadsheet with complete student data including evaluation rule breakdown
   - Export includes all performance metrics and submission history
 - Performance comparison tools
+- Step-by-step evaluation analytics showing which criteria students commonly meet or miss
 \n### 2.12 Additional Features
 - Filter options\n- Dark/Light mode toggle
 - Notifications panel
@@ -369,7 +436,8 @@ An all-in-one educational platform designed to streamline the learning and teach
   - description
   - difficulty (Easy/Medium/Hard)
   - topic_tags
-  - sample_test_cases\n  - hidden_test_cases
+  - sample_test_cases
+  - hidden_test_cases
   - time_limit
   - memory_limit
   - created_at
@@ -380,21 +448,29 @@ An all-in-one educational platform designed to streamline the learning and teach
   - course_id\n  - assigned_by (teacher_id)
   - assigned_at
   - deadline
+  - evaluation_criteria (JSON field storing array of evaluation rules)
+\n- **evaluation_rules table:**
+  - rule_id
+  - assignment_id
+  - code_element (keyword/syntax to check)
+  - marks_awarded\n  - description
+  - rule_order
 \n- **student_submissions table:**
-  - submission_id
-  - problem_id
-  - student_id
-  - code\n  - language (C/C++/Java)
+  - submission_id\n  - problem_id
+  - student_id\n  - code\n  - language (C/C++/Java)
   - submission_time
   - execution_status
   - test_cases_passed
   - total_test_cases
-  - marks (calculated as: test_cases_passed / total_test_cases × 100)
+  - test_case_marks
+  - step_by_step_marks (JSON field storing marks breakdown per rule)
+  - total_marks (test_case_marks + sum of step_by_step_marks)
   - execution_time
   - memory_used
   - error_message
   - submission_type (practice/assigned)
   - sent_to_teacher (boolean, true only for assigned problems)
+  - attempt_count (always 1 for assigned questions)
 
 - **user_rankings table:**
   - user_id
@@ -403,20 +479,18 @@ An all-in-one educational platform designed to streamline the learning and teach
   - average_execution_time
   - rank_score
   - last_updated
-
-## 3. Design Style
-
+\n## 3. Design Style\n
 ### 3.1 Color Scheme
 - Primary colors: Indigo and Purple for main interface elements and navigation
 - Accent colors: Teal for interactive elements, Yellow for highlights and notifications
 - Background: White base with Soft Grey sections for visual separation
-- Success indicator: Green for passed test cases and accepted submissions
-- Error indicator: Red for failed test cases and errors
+- Success indicator: Green for passed test cases, accepted submissions, and met evaluation criteria
+- Error indicator: Red for failed test cases, errors, and unmet evaluation criteria
 - Warning indicator: Orange for warnings and pending actions
 - Difficulty badges: Green (Easy), Orange (Medium), Red (Hard)
+- Evaluation status: Green checkmark for met criteria, Red cross for unmet criteria
 
-### 3.2 Typography
-- Font families: Poppins, Inter, or Nunito for clean readability
+### 3.2 Typography\n- Font families: Poppins, Inter, or Nunito for clean readability
 - Monospace font (Fira Code, Monaco, or Consolas) for code editor and output display
 \n### 3.3 Visual Elements
 - Rounded card components with soft drop shadows for depth
@@ -425,11 +499,18 @@ An all-in-one educational platform designed to streamline the learning and teach
 - Minimal and clean UI approach avoiding visual clutter
 - Split-panel layout for coding problems (description on left, editor on right)
 - Clear visual indicators for test case results with color-coded badges
+- **Step-by-step evaluation display:**
+  - Card-based layout for each evaluation rule
+  - Checkmark/cross icons for met/unmet criteria
+  - Progress bar showing total marks obtained
+  - Collapsible sections for detailed breakdown
 - Progress bars for submission history and performance metrics
 - Achievement badges and ranking displays with icons
 - Question cards with difficulty badges and topic tags
 - Export buttons with clear PDF and Excel icons
 - Visual distinction between Practice Problems and Teacher Assigned Questions sections
+- Attempt status indicators (Not Attempted/Attempted) for assigned questions
+- Confirmation dialogs for one-time submission warnings
 
 ### 3.4 Layout Style
 - Modern dashboard-style layout with card-based organization
@@ -441,3 +522,7 @@ An all-in-one educational platform designed to streamline the learning and teach
 - Question bank grid layout with filtering sidebar
 - Student results table with sortable columns and export options
 - Tabbed interface for Practice Problems and Teacher Assigned Questions in student dashboard
+- **Step-by-step evaluation interface:**
+  - Teacher assignment page: Form-based layout with add/remove rule functionality
+  - Student results page: Expandable cards showing evaluation breakdown
+  - Visual hierarchy emphasizing total marks and individual rule contributions

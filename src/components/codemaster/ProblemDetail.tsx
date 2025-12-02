@@ -57,6 +57,8 @@ export default function ProblemDetail() {
   const [isRunning, setIsRunning] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [testResults, setTestResults] = useState<any[]>([]);
+  const [rubricResults, setRubricResults] = useState<any[]>([]);
+  const [totalMarks, setTotalMarks] = useState<number | null>(null);
   const [submissions, setSubmissions] = useState<CodeSubmission[]>([]);
   const [activeTab, setActiveTab] = useState('description');
   const [assignment, setAssignment] = useState<any>(null);
@@ -249,6 +251,28 @@ export default function ProblemDetail() {
 
     if (!problem) return;
 
+    // Check if this is an assigned problem and student has already submitted
+    if (isAssignedProblem && assignment) {
+      try {
+        const submissionCheck = await codeMasterApi.checkAssignmentSubmission(
+          user.id,
+          problem.id,
+          assignment.id
+        );
+        
+        if (submissionCheck.has_submitted) {
+          toast({
+            title: 'Already Submitted',
+            description: 'You have already submitted this assignment. Assigned problems can only be attempted once.',
+            variant: 'destructive'
+          });
+          return;
+        }
+      } catch (error) {
+        console.error('Error checking submission:', error);
+      }
+    }
+
     // Check if API key is configured
     const apiKey = import.meta.env.VITE_JUDGE0_API_KEY;
     if (!apiKey || apiKey === 'your_judge0_api_key_here') {
@@ -327,12 +351,30 @@ export default function ProblemDetail() {
         status = results.some(r => r.error?.includes('Compilation')) ? 'Compilation Error' : 'Runtime Error';
       }
 
+      // Evaluate against rubric if this is an assigned problem with rubric
+      let rubricResults = null;
+      let totalMarks = null;
+      if (isAssignedProblem && assignment?.rubric && assignment.rubric.length > 0) {
+        try {
+          const evaluation = await codeMasterApi.evaluateCodeRubric(code, assignment.rubric);
+          rubricResults = evaluation.results;
+          totalMarks = evaluation.total_marks;
+          // Set state for display
+          setRubricResults(rubricResults);
+          setTotalMarks(totalMarks);
+        } catch (error) {
+          console.error('Error evaluating rubric:', error);
+        }
+      }
+
       // Save submission
       console.log('Saving submission with:', {
         problem_id: problem.id,
         user_id: user.id,
         assignment_id: isAssignedProblem ? assignment?.id : null,
         is_practice: !isAssignedProblem,
+        rubric_results: rubricResults,
+        total_marks: totalMarks,
         isAssignedProblem,
         assignment
       });
@@ -347,14 +389,22 @@ export default function ProblemDetail() {
         passed_tests: passedCount,
         total_tests: problem.test_cases.length,
         assignment_id: isAssignedProblem ? assignment?.id : null,
-        is_practice: !isAssignedProblem
+        is_practice: !isAssignedProblem,
+        rubric_results: rubricResults,
+        total_marks: totalMarks
       });
 
       // Refresh submissions
       fetchSubmissions();
 
       // Show appropriate message
-      if (status === 'Accepted') {
+      if (rubricResults && totalMarks !== null) {
+        toast({
+          title: status === 'Accepted' ? '🎉 Congratulations!' : 'Submission Recorded',
+          description: `Test Cases: ${passedCount}/${problem.test_cases.length} | Marks: ${totalMarks}/${assignment.max_marks || 100}`,
+          duration: 5000
+        });
+      } else if (status === 'Accepted') {
         toast({
           title: '🎉 Congratulations!',
           description: `All test cases passed! Score: ${score}/100`,
@@ -671,6 +721,54 @@ export default function ProblemDetail() {
                           </div>
                         )}
                       </div>
+
+                      {/* Rubric Results */}
+                      {rubricResults.length > 0 && totalMarks !== null && (
+                        <Card className="border-2 border-primary">
+                          <CardHeader>
+                            <CardTitle className="flex items-center justify-between">
+                              <span className="flex items-center gap-2">
+                                <Badge className="bg-primary text-primary-foreground">
+                                  Step-by-Step Marks
+                                </Badge>
+                              </span>
+                              <span className="text-2xl font-bold text-primary">
+                                {totalMarks}/{assignment?.max_marks || 100}
+                              </span>
+                            </CardTitle>
+                          </CardHeader>
+                          <CardContent className="space-y-2">
+                            {rubricResults.map((result: any, idx: number) => (
+                              <div
+                                key={idx}
+                                className={`p-3 rounded-lg border-2 ${
+                                  result.met
+                                    ? 'bg-green-50 border-green-300 dark:bg-green-950 dark:border-green-700'
+                                    : 'bg-gray-50 border-gray-300 dark:bg-gray-950 dark:border-gray-700'
+                                }`}
+                              >
+                                <div className="flex items-center justify-between">
+                                  <div className="flex items-center gap-2">
+                                    {result.met ? (
+                                      <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400" />
+                                    ) : (
+                                      <XCircle className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+                                    )}
+                                    <span className={`font-medium ${
+                                      result.met ? 'text-green-700 dark:text-green-300' : 'text-muted-foreground'
+                                    }`}>
+                                      {result.criterion}
+                                    </span>
+                                  </div>
+                                  <Badge variant={result.met ? 'default' : 'secondary'}>
+                                    {result.marks}/{result.max_marks} marks
+                                  </Badge>
+                                </div>
+                              </div>
+                            ))}
+                          </CardContent>
+                        </Card>
+                      )}
 
                       {/* Test Cases */}
                       {testResults.map((result, idx) => (

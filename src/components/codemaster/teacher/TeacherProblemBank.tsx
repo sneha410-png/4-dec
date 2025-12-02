@@ -3,17 +3,19 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Dialog, DialogContent, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { Search, Send, BarChart3, Download, FileSpreadsheet, FileText, GraduationCap, Trash2 } from 'lucide-react';
 import { useToast } from '@/hooks/use-toast';
 import { useAuth } from 'miaoda-auth-react';
 import { codeMasterApi } from '@/db/api';
-import type { CodeProblem } from '@/types/types';
+import type { CodeProblem, RubricCriterion } from '@/types/types';
 import * as XLSX from 'xlsx';
 import GradedSubmissions from './GradedSubmissions';
+import RubricBuilder from './RubricBuilder';
 
 export default function TeacherProblemBank() {
   const { toast } = useToast();
@@ -28,6 +30,11 @@ export default function TeacherProblemBank() {
   const [selectedProblem, setSelectedProblem] = useState<CodeProblem | null>(null);
   const [studentResults, setStudentResults] = useState<any[]>([]);
   const [resultsDialogOpen, setResultsDialogOpen] = useState(false);
+  const [assignDialogOpen, setAssignDialogOpen] = useState(false);
+  const [problemToAssign, setProblemToAssign] = useState<CodeProblem | null>(null);
+  const [rubric, setRubric] = useState<RubricCriterion[]>([]);
+  const [dueDate, setDueDate] = useState('');
+
 
   useEffect(() => {
     fetchProblems();
@@ -81,18 +88,35 @@ export default function TeacherProblemBank() {
   };
 
   const handleAssignProblem = async (problem: CodeProblem) => {
-    if (!user) return;
+    setProblemToAssign(problem);
+    setRubric([]);
+    setDueDate('');
+    setAssignDialogOpen(true);
+  };
+
+  const confirmAssignment = async () => {
+    if (!user || !problemToAssign) return;
 
     try {
+      const maxMarks = rubric.reduce((sum, c) => sum + c.marks, 0);
+      
       await codeMasterApi.assignProblem({
-        problem_id: problem.id,
-        assigned_by: user.id
+        problem_id: problemToAssign.id,
+        assigned_by: user.id,
+        due_date: dueDate || undefined,
+        rubric: rubric.length > 0 ? rubric : undefined,
+        max_marks: maxMarks > 0 ? maxMarks : 100
       });
 
       toast({
         title: 'Success',
-        description: `Problem "${problem.title}" assigned to all students`
+        description: `Problem "${problemToAssign.title}" assigned to all students${rubric.length > 0 ? ' with step-by-step marking' : ''}`
       });
+      
+      setAssignDialogOpen(false);
+      setProblemToAssign(null);
+      setRubric([]);
+      setDueDate('');
     } catch (error) {
       console.error('Error assigning problem:', error);
       toast({
@@ -502,6 +526,42 @@ export default function TeacherProblemBank() {
           <GradedSubmissions />
         </TabsContent>
       </Tabs>
+
+      {/* Assignment Dialog with Rubric Builder */}
+      <Dialog open={assignDialogOpen} onOpenChange={setAssignDialogOpen}>
+        <DialogContent className="max-w-3xl max-h-[90vh] overflow-auto">
+          <DialogHeader>
+            <DialogTitle>
+              Assign Problem: {problemToAssign?.title}
+            </DialogTitle>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            {/* Due Date */}
+            <div className="space-y-2">
+              <Label htmlFor="dueDate">Due Date (Optional)</Label>
+              <Input
+                id="dueDate"
+                type="datetime-local"
+                value={dueDate}
+                onChange={(e) => setDueDate(e.target.value)}
+              />
+            </div>
+
+            {/* Rubric Builder */}
+            <RubricBuilder rubric={rubric} onChange={setRubric} />
+          </div>
+
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setAssignDialogOpen(false)}>
+              Cancel
+            </Button>
+            <Button onClick={confirmAssignment}>
+              Assign to All Students
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

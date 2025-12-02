@@ -28,6 +28,9 @@ interface GradedSubmission {
   username: string;
   full_name: string;
   due_date?: string;
+  rubric_results?: any[];
+  total_marks?: number;
+  max_marks?: number;
 }
 
 export default function GradedSubmissions() {
@@ -276,6 +279,50 @@ export default function GradedSubmissions() {
                                 <p className="text-2xl font-bold">{score}/100</p>
                               </div>
                             </div>
+
+                            {/* Rubric Results */}
+                            {submission.rubric_results && submission.rubric_results.length > 0 && (
+                              <Card className="border-2 border-primary">
+                                <CardHeader>
+                                  <CardTitle className="flex items-center justify-between">
+                                    <span>Step-by-Step Marks Breakdown</span>
+                                    <Badge className="text-lg">
+                                      {submission.total_marks}/{submission.max_marks || 100} marks
+                                    </Badge>
+                                  </CardTitle>
+                                </CardHeader>
+                                <CardContent className="space-y-2">
+                                  {submission.rubric_results.map((result: any, idx: number) => (
+                                    <div
+                                      key={idx}
+                                      className={`p-3 rounded-lg border-2 ${
+                                        result.met
+                                          ? 'bg-green-50 border-green-300 dark:bg-green-950 dark:border-green-700'
+                                          : 'bg-gray-50 border-gray-300 dark:bg-gray-950 dark:border-gray-700'
+                                      }`}
+                                    >
+                                      <div className="flex items-center justify-between">
+                                        <div className="flex items-center gap-2">
+                                          {result.met ? (
+                                            <CheckCircle2 className="w-5 h-5 text-green-600 dark:text-green-400" />
+                                          ) : (
+                                            <XCircle className="w-5 h-5 text-gray-500 dark:text-gray-400" />
+                                          )}
+                                          <span className={`font-medium ${
+                                            result.met ? 'text-green-700 dark:text-green-300' : 'text-muted-foreground'
+                                          }`}>
+                                            {result.criterion}
+                                          </span>
+                                        </div>
+                                        <Badge variant={result.met ? 'default' : 'secondary'}>
+                                          {result.marks}/{result.max_marks} marks
+                                        </Badge>
+                                      </div>
+                                    </div>
+                                  ))}
+                                </CardContent>
+                              </Card>
+                            )}
 
                             <div>
                               <h4 className="font-semibold mb-2">Submitted Code</h4>

@@ -270,6 +270,9 @@ export interface CodeSubmission {
   assignment_id?: string | null;
   teacher_remarks?: string | null;
   is_practice: boolean;
+  rubric_results?: RubricResult[];
+  total_marks?: number;
+  attempt_number?: number;
   profiles?: {
     username: string | null;
     full_name: string | null;
@@ -289,6 +292,20 @@ export interface UserStats {
   updated_at: string;
 }
 
+export interface RubricCriterion {
+  criterion: string;
+  keywords: string[];
+  marks: number;
+  type: 'keyword';
+}
+
+export interface RubricResult {
+  criterion: string;
+  met: boolean;
+  marks: number;
+  max_marks: number;
+}
+
 export interface ProblemAssignment {
   id: string;
   problem_id: string;
@@ -302,6 +319,8 @@ export interface ProblemAssignment {
   code_problems?: CodeProblem;
   unit?: number;
   language?: string;
+  rubric?: RubricCriterion[];
+  max_marks?: number;
 }
 
 export interface UserRanking {

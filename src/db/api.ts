@@ -185,6 +185,8 @@ export const codeMasterApi = {
     memory_used?: number;
     assignment_id?: string | null;
     is_practice?: boolean;
+    rubric_results?: any[] | null;
+    total_marks?: number | null;
   }) {
     const { data, error } = await supabase
       .from('code_submissions')
@@ -253,6 +255,8 @@ export const codeMasterApi = {
     due_date?: string;
     unit?: number;
     language?: string;
+    rubric?: any[];
+    max_marks?: number;
   }) {
     const { data, error } = await supabase
       .from('problem_assignments')
@@ -413,5 +417,30 @@ export const codeMasterApi = {
       .eq('id', problemId);
 
     if (error) throw error;
+  },
+
+  // Check if student has already submitted for an assignment
+  async checkAssignmentSubmission(studentId: string, problemId: string, assignmentId: string) {
+    const { data, error } = await supabase
+      .rpc('check_assignment_submission', {
+        p_student_id: studentId,
+        p_problem_id: problemId,
+        p_assignment_id: assignmentId
+      });
+
+    if (error) throw error;
+    return data;
+  },
+
+  // Evaluate code against rubric
+  async evaluateCodeRubric(code: string, rubric: any[]) {
+    const { data, error } = await supabase
+      .rpc('evaluate_code_rubric', {
+        p_code: code,
+        p_rubric: rubric
+      });
+
+    if (error) throw error;
+    return data;
   }
 };
