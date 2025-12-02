@@ -699,41 +699,7 @@ export default function ProblemDetail() {
                     </p>
                   ) : (
                     <>
-                      {/* Score Display */}
-                      <div className={`p-4 rounded-lg border-2 text-center ${
-                        testResults.every(r => r.passed)
-                          ? 'bg-gradient-to-r from-green-50 to-emerald-50 border-green-300 dark:from-green-950 dark:to-emerald-950 dark:border-green-700'
-                          : 'bg-muted border-border'
-                      }`}>
-                        {testResults.every(r => r.passed) ? (
-                          <div className="space-y-2">
-                            <div className="text-4xl">🎉</div>
-                            <div className="text-2xl font-bold text-green-700 dark:text-green-400">
-                              Congratulations!
-                            </div>
-                            <div className="text-lg font-semibold">
-                              All test cases passed!
-                            </div>
-                            <div className="text-3xl font-bold text-green-600 dark:text-green-500">
-                              Score: {Math.round((testResults.filter(r => r.passed).length / testResults.length) * 100)}/100
-                            </div>
-                          </div>
-                        ) : (
-                          <div className="space-y-2">
-                            <div className="text-lg font-semibold">
-                              Test Results
-                            </div>
-                            <div className="text-2xl font-bold">
-                              Score: {Math.round((testResults.filter(r => r.passed).length / testResults.length) * 100)}/100
-                            </div>
-                            <div className="text-sm text-muted-foreground">
-                              {testResults.filter(r => r.passed).length}/{testResults.length} test cases passed
-                            </div>
-                          </div>
-                        )}
-                      </div>
-
-                      {/* Rubric Results */}
+                      {/* Rubric Results - Show FIRST for prominence */}
                       {rubricResults.length > 0 && totalMarks !== null && (
                         <Card className="border-2 border-primary">
                           <CardHeader>
@@ -783,6 +749,40 @@ export default function ProblemDetail() {
                           </CardContent>
                         </Card>
                       )}
+
+                      {/* Test Results Summary */}
+                      <div className={`p-4 rounded-lg border-2 text-center ${
+                        testResults.every(r => r.passed)
+                          ? 'bg-gradient-to-r from-green-50 to-emerald-50 border-green-300 dark:from-green-950 dark:to-emerald-950 dark:border-green-700'
+                          : 'bg-muted border-border'
+                      }`}>
+                        {testResults.every(r => r.passed) ? (
+                          <div className="space-y-2">
+                            <div className="text-4xl">🎉</div>
+                            <div className="text-2xl font-bold text-green-700 dark:text-green-400">
+                              Congratulations!
+                            </div>
+                            <div className="text-lg font-semibold">
+                              All test cases passed!
+                            </div>
+                            <div className="text-3xl font-bold text-green-600 dark:text-green-500">
+                              Score: {Math.round((testResults.filter(r => r.passed).length / testResults.length) * 100)}/100
+                            </div>
+                          </div>
+                        ) : (
+                          <div className="space-y-2">
+                            <div className="text-lg font-semibold">
+                              Test Results
+                            </div>
+                            <div className="text-2xl font-bold">
+                              Score: {Math.round((testResults.filter(r => r.passed).length / testResults.length) * 100)}/100
+                            </div>
+                            <div className="text-sm text-muted-foreground">
+                              {testResults.filter(r => r.passed).length}/{testResults.length} test cases passed
+                            </div>
+                          </div>
+                        )}
+                      </div>
 
                       {/* Test Cases */}
                       {testResults.map((result, idx) => (
