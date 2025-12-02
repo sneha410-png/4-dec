@@ -172,6 +172,8 @@ export default function ProblemDetail() {
 
       const result = await response.json();
       
+      console.log('Judge0 Response:', result); // Debug log
+      
       // Check for API subscription error
       if (result.message && result.message.includes('subscribed')) {
         setOutput('⚠️ API Subscription Error\n\nThe Judge0 API key is not valid or not subscribed.\n\nPlease:\n1. Visit https://rapidapi.com/judge0-official/api/judge0-ce\n2. Subscribe to the free plan\n3. Copy your API key\n4. Update VITE_JUDGE0_API_KEY in .env file\n\nYou can still submit your code for teacher grading.');
@@ -183,20 +185,36 @@ export default function ProblemDetail() {
         return;
       }
       
-      if (result.stdout) {
-        setOutput(result.stdout);
+      // Handle different status codes
+      if (result.status?.id === 3) {
+        // Accepted - successful execution
+        if (result.stdout) {
+          setOutput(result.stdout);
+        } else {
+          setOutput('✅ Code executed successfully!\n\nNo output was produced. Make sure your code prints something to see output.');
+        }
+      } else if (result.status?.id === 6) {
+        // Compilation Error
+        setOutput(`❌ Compilation Error:\n\n${result.compile_output || 'Unknown compilation error'}`);
+      } else if (result.status?.id === 11 || result.status?.id === 12) {
+        // Runtime Error
+        setOutput(`❌ Runtime Error:\n\n${result.stderr || result.message || 'Unknown runtime error'}`);
       } else if (result.stderr) {
-        setOutput(`Error:\n${result.stderr}`);
+        setOutput(`❌ Error:\n\n${result.stderr}`);
       } else if (result.compile_output) {
-        setOutput(`Compilation Error:\n${result.compile_output}`);
+        setOutput(`❌ Compilation Error:\n\n${result.compile_output}`);
       } else if (result.message) {
-        setOutput(`Error: ${result.message}`);
+        setOutput(`❌ Error:\n\n${result.message}`);
+      } else if (result.stdout) {
+        setOutput(result.stdout);
       } else {
-        setOutput('No output');
+        // Show status information if available
+        const statusInfo = result.status ? `\nStatus: ${result.status.description}` : '';
+        setOutput(`⚠️ No output produced${statusInfo}\n\nYour code ran but didn't print anything. Add print/printf/System.out.println statements to see output.`);
       }
     } catch (error) {
       console.error('Error running code:', error);
-      setOutput('Error: Failed to execute code. Please check your internet connection and API configuration.');
+      setOutput('❌ Error: Failed to execute code. Please check your internet connection and API configuration.');
       toast({
         title: 'Error',
         description: 'Failed to run code',
@@ -584,15 +602,19 @@ export default function ProblemDetail() {
                   <div className="min-h-[200px]">
                     {output ? (
                       <pre className={`p-4 rounded-lg text-sm font-mono whitespace-pre-wrap ${
-                        output.includes('Error') || output.includes('error')
+                        output.includes('❌') || output.includes('Error') || output.includes('error')
                           ? 'bg-red-50 border border-red-200 text-red-900 dark:bg-red-950 dark:border-red-800 dark:text-red-100'
+                          : output.includes('✅')
+                          ? 'bg-green-50 border border-green-200 text-green-900 dark:bg-green-950 dark:border-green-800 dark:text-green-100'
+                          : output.includes('⚠️')
+                          ? 'bg-yellow-50 border border-yellow-200 text-yellow-900 dark:bg-yellow-950 dark:border-yellow-800 dark:text-yellow-100'
                           : 'bg-muted'
                       }`}>
                         {output}
                       </pre>
                     ) : (
                       <div className="p-4 text-sm text-muted-foreground text-center">
-                        Run code to see output...
+                        {isRunning ? 'Running code...' : 'Run code to see output...'}
                       </div>
                     )}
                   </div>
