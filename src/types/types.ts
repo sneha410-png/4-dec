@@ -258,7 +258,7 @@ export interface CodeSubmission {
   id: string;
   problem_id: string;
   user_id: string;
-  language: 'c' | 'cpp' | 'java';
+  language: 'c' | 'cpp';
   code: string;
   status: 'Accepted' | 'Wrong Answer' | 'Runtime Error' | 'Time Limit Exceeded' | 'Compilation Error' | 'Pending';
   test_results: Array<{ input: string; expected: string; actual: string; passed: boolean }>;

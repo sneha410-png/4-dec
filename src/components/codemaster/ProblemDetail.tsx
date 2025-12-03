@@ -15,8 +15,7 @@ import Editor from '@monaco-editor/react';
 
 const LANGUAGE_IDS: Record<string, number> = {
   c: 50,
-  cpp: 54,
-  java: 62
+  cpp: 54
 };
 
 const DEFAULT_CODE_TEMPLATES = {
@@ -32,13 +31,6 @@ using namespace std;
 int main() {
     // Your code here
     return 0;
-}`,
-  java: `import java.util.*;
-
-public class Main {
-    public static void main(String[] args) {
-        // Your code here
-    }
 }`
 };
 
@@ -592,7 +584,6 @@ export default function ProblemDetail() {
                   <SelectContent>
                     <SelectItem value="c">C</SelectItem>
                     <SelectItem value="cpp">C++</SelectItem>
-                    <SelectItem value="java">Java</SelectItem>
                   </SelectContent>
                 </Select>
               </div>
